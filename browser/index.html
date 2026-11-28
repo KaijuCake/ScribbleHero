@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta
+      name="description"
+      content="ScribbleHero is an independent browser arena demo with keyboard, mouse and touch controls."
+    />
+    <title>ScribbleHero</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./game.css" />
+    <script src="./game.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>ScribbleHero</h1>
+        <a href="https://github.com/KaijuCake/ScribbleHero">Source on GitHub</a>
+      </header>
+      <div class="tools">
+        <button id="play">Play wave demo</button>
+        <button id="freeArena">Free arena</button>
+        <button id="demoCampaign" hidden>Return to wave demo</button>
+        <button id="restart">Restart</button>
+        <button id="full">Fullscreen</button>
+        <button id="audioToggle">Sound: off</button>
+        <button id="touchToggle">Touch controls: off</button>
+      </div>
+      <div class="screen" id="screen">
+        <canvas
+          id="game"
+          width="960"
+          height="540"
+          tabindex="0"
+          aria-label="ScribbleHero arena"
+        ></canvas>
+        <div id="touchReadout" aria-label="Game status"></div>
+        <div id="playbar">
+          <button id="mobilePause">Pause</button>
+          <button id="mobileRestart">Restart</button>
+          <button id="exitView">Exit play view</button>
+          <button id="mobileSound">Sound: off</button>
+          <button id="mobileWeapon" aria-label="Cycle weapon">Weapon</button>
+          <span id="miniStats"></span>
+        </div>
+        <div id="sticks">
+          <div
+            class="stick"
+            id="moveStick"
+            aria-label="Touch movement joystick"
+          >
+            <div class="knob"></div>
+            <b>MOVE</b>
+          </div>
+          <div
+            class="stick aim"
+            id="aimStick"
+            aria-label="Touch aim and fire joystick"
+          >
+            <div class="knob"></div>
+            <b>AIM / FIRE</b>
+          </div>
+        </div>
+      </div>
+      <p id="status" role="status" hidden></p>
+      <p>
+        <kbd>WASD</kbd> or arrows to move · Mouse to aim · <kbd>Click</kbd> or
+        <kbd>Space</kbd> to fire · <kbd>1–4</kbd> to select a weapon ·
+        <kbd>P</kbd> to pause
+      </p>
+      <p id="touchHelp" hidden>
+        Drag the left stick to move and the right stick to aim and fire. Tap
+        Weapon to switch weapons.
+      </p>
+      <details id="shopPanel">
+        <summary>Workshop</summary>
+        <p id="shopBalance"></p>
+        <p>
+          Clear the wave demo to earn credits. Equipped upgrades apply on the
+          next run.
+        </p>
+        <div id="shopGrid"></div>
+        <p id="shopStatus" role="status"></p>
+      </details>
+      <details id="progressPanel">
+        <summary>Progress and backup</summary>
+        <p id="progressStatus"></p>
+        <p id="saveStatus" role="status"></p>
+        <div class="tools">
+          <button id="exportProgress">Create backup</button>
+          <button id="importProgress">Restore backup</button>
+          <button id="resetProgress">Reset progress</button>
+        </div>
+        <textarea
+          id="progressBackup"
+          rows="5"
+          aria-label="Save backup JSON"
+        ></textarea>
+      </details>
+      <details>
+        <summary>Performance</summary>
+        <div class="stats">
+          <span>FPS <strong id="fps">—</strong></span>
+          <span>P95 frame <strong id="p95">—</strong></span>
+          <span>Enemies <strong id="count">0</strong></span>
+        </div>
+      </details>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,367 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #13191e;
+  color: #e6e5df;
+  font:
+    15px system-ui,
+    sans-serif;
+}
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 20px;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+h1 {
+  font-size: 26px;
+  margin: 0;
+  letter-spacing: -1px;
+}
+p {
+  line-height: 1.5;
+  margin: 8px 0;
+}
+a {
+  color: #9dd6c3;
+}
+button {
+  background: #2d383e;
+  color: #f1efe7;
+  border: 1px solid #536167;
+  border-radius: 6px;
+  padding: 9px 13px;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover {
+  background: #435359;
+}
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #7acdb5;
+  outline-offset: 2px;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#play {
+  background: #235e4b;
+  border-color: #79d9bb;
+}
+.tools {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 16px 0 10px;
+}
+.screen {
+  position: relative;
+  background: #0b0e11;
+  border: 1px solid #536167;
+  border-radius: 8px;
+  overflow: hidden;
+}
+canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+  outline: none;
+}
+.screen:fullscreen {
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 0;
+}
+.screen:fullscreen canvas {
+  width: min(100vw, 177.777vh);
+  height: auto;
+  max-height: 100vh;
+}
+.stats {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 12px 0;
+  font-variant-numeric: tabular-nums;
+}
+.stats strong {
+  color: #9dd6c3;
+}
+kbd {
+  background: #2d383e;
+  padding: 2px 5px;
+  border-radius: 3px;
+  font: inherit;
+}
+details {
+  margin-top: 12px;
+}
+summary {
+  cursor: pointer;
+  width: fit-content;
+}
+textarea {
+  width: 100%;
+  background: #222c32;
+  color: #e6e5df;
+  padding: 8px;
+  font: 14px monospace;
+}
+/* Mobile play view is CSS based; it does not require the iOS Fullscreen API. */
+
+#sticks,
+#playbar {
+  display: none;
+}
+.touch-enabled #sticks {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px;
+  background: #151c22;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.stick {
+  position: relative;
+  width: clamp(104px, 23vw, 142px);
+  aspect-ratio: 1;
+  border: 2px solid #83949b88;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #26333dbb;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.stick .knob {
+  width: 42%;
+  aspect-ratio: 1;
+  background: #b2d5c9cc;
+  border: 1px solid #d4eee2;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(var(--dx, 0px), var(--dy, 0px));
+}
+.stick b {
+  position: absolute;
+  bottom: 7%;
+  font-size: 10px;
+  letter-spacing: 1.2px;
+  color: #f2efe7;
+  pointer-events: none;
+}
+.stick.aim .knob {
+  background: #e3b778cc;
+  border-color: #ffe0ab;
+}
+body.play-view {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.play-view .screen {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  border: 0;
+  border-radius: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #10161b;
+  touch-action: none;
+}
+.play-view canvas {
+  width: 100%;
+  max-width: calc((100vh - 214px) * 1.77778);
+  max-width: calc((100dvh - 214px) * 1.77778);
+  height: auto;
+  flex-shrink: 0;
+}
+.play-view #playbar {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  padding: 6px;
+  flex-shrink: 0;
+}
+.play-view #playbar button {
+  font-size: 13px;
+  min-height: 40px;
+  padding: 7px 9px;
+}
+.play-view #playbar {
+  flex-wrap: wrap;
+}
+@media (max-width: 450px) {
+  .play-view #playbar button {
+    font-size: 11px;
+    padding: 6px 8px;
+  }
+  .play-view #miniStats {
+    display: none;
+  }
+}
+.play-view #sticks {
+  width: 100%;
+  max-width: 600px;
+  flex-shrink: 0;
+}
+.play-view #miniStats {
+  font-size: 12px;
+  color: #a9b4b8;
+  white-space: nowrap;
+}
+@media (orientation: landscape) and (max-height: 650px) {
+  .play-view .screen {
+    justify-content: center;
+  }
+  .play-view canvas {
+    max-width: calc((100vh - 44px) * 1.77778);
+    max-width: calc((100dvh - 44px) * 1.77778);
+  }
+  .play-view #playbar {
+    position: absolute;
+    top: env(safe-area-inset-top);
+    z-index: 3;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .play-view #playbar button {
+    pointer-events: auto;
+    background: #18242bdd;
+  }
+  .play-view #miniStats {
+    display: none;
+  }
+  .touch-enabled.play-view #sticks {
+    position: absolute;
+    inset: auto env(safe-area-inset-right) env(safe-area-inset-bottom)
+      env(safe-area-inset-left);
+    width: auto;
+    max-width: none;
+    pointer-events: none;
+    background: transparent;
+    padding: 8px 20px;
+    z-index: 2;
+  }
+  .touch-enabled.play-view .stick {
+    pointer-events: auto;
+    width: clamp(88px, 27vh, 124px);
+    opacity: 0.86;
+  }
+}
+@media (max-width: 600px) {
+  main {
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+  }
+  h1 {
+    font-size: 22px;
+  }
+  .tools {
+    gap: 6px;
+    margin: 10px 0;
+  }
+  button {
+    min-height: 44px;
+  }
+  .stats {
+    font-size: 13px;
+    gap: 10px;
+  }
+  .screen {
+    border-radius: 5px;
+  }
+}
+/* Keep the landscape toolbar off the HUD, and provide legible portrait status. */
+#touchReadout {
+  display: none;
+}
+.touch-enabled.play-view #touchReadout {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #e4eee9;
+  text-align: center;
+  padding: 4px 8px;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+.touch-enabled.play-view canvas {
+  max-width: calc((100vh - 242px) * 1.77778);
+  max-width: calc((100dvh - 242px) * 1.77778);
+}
+@media (orientation: landscape) and (max-height: 650px) {
+  .touch-enabled.play-view #touchReadout {
+    display: none;
+  }
+  .touch-enabled.play-view canvas {
+    max-width: calc((100vh - 44px) * 1.77778);
+    max-width: calc((100dvh - 44px) * 1.77778);
+  }
+  .touch-enabled.play-view #playbar {
+    top: auto;
+    bottom: env(safe-area-inset-bottom);
+    width: 60%;
+    padding: 4px;
+    gap: 4px;
+  }
+  .touch-enabled.play-view #playbar button {
+    font-size: 12px;
+    padding: 5px 7px;
+    min-height: 36px;
+  }
+}
+#shopGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.shopCard {
+  border: 1px solid #41525b;
+  border-radius: 9px;
+  padding: 12px;
+  background: #202c32;
+}
+.shopCard h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.shopCard p {
+  font-size: 14px;
+  margin: 6px 0;
+}
+.shopCard button {
+  width: 100%;
+  margin-top: 6px;
+  min-height: 44px;
+}
+#shopBalance {
+  font-weight: bold;
+  color: #e7cc8a;
+}
