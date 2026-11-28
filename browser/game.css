@@ -178,6 +178,9 @@ body.play-view {
   overflow: hidden;
   overscroll-behavior: none;
 }
+.play-view main > :not(.screen) {
+  visibility: hidden;
+}
 .play-view .screen {
   position: fixed;
   inset: 0;
