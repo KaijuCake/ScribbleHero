@@ -1,5 +1,5 @@
 {
   "framework": null,
-  "buildCommand": "mkdir -p dist && cp browser/index.html dist/index.html && for f in browser/artwork-v29.json browser/shop-ui-v45.json browser/shop-ui-v47.json browser/ui-labels-v48.json browser/chapter-ui-v49.json browser/start-ui-v51.json; do if [ -f \"$f\" ]; then cp \"$f\" dist/; fi; done",
+  "buildCommand": "mkdir -p dist && cp browser/index.html dist/ && for f in artwork-v29 shop-ui-v45 shop-ui-v47 ui-labels-v48 chapter-ui-v49 start-ui-v51; do if [ -f browser/$f.json ]; then cp browser/$f.json dist/ || exit 1; fi; done",
   "outputDirectory": "dist"
 }
