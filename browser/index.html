@@ -1111,7 +1111,7 @@ async function load49(){try{const r=await artFetch100('chapter-ui-v100.json',{ca
 (function(){
 let art50=null,entry=null,timer=0;const title=document.createElement('div');title.id='title50';title.hidden=true;title.setAttribute('role','img');title.setAttribute('aria-label','Scribble Hero');$('menuLogo').before(title);const overlay=document.createElement('div');overlay.id='start50';overlay.hidden=true;overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Match introduction');const ink=document.createElement('div');ink.className='entryInk50';const page=document.createElement('span');page.className='entryPage50';const tool=document.createElement('img');tool.className='entryTool50';tool.alt='';const skip=document.createElement('button');skip.type='button';skip.textContent='Skip';overlay.append(ink,page,tool,skip);$('screen').append(overlay);const status=document.createElement('p');status.id='startStatus50';status.textContent='Entry artwork loading…';$('settingsAdvanced').prepend(status);
 function image50(key,cls=''){const im=document.createElement('img');im.src=art50[key].src;im.alt='';im.className=cls;return im;}
-function title50(){if(!art50)return;if(visual101?.animations?.title_anim){startTitle103();}else{if(title.hidden||title.children.length!==3)title.replaceChildren(image50('titleGray','titleGray50'),image50('titleColor','titleColor50'),image50('pencil','titlePencil50'));title.style.setProperty('--title50-ratio',art50.titleColor.width+'/'+art50.titleColor.height);}title.hidden=false;$('homeMenu').classList.add('titleReady50');for(const [id,im,key] of [['menuStory','menuStoryArt','storyButton'],['menuSurvival','menuSurvivalArt','survivalButton'],['menuSettings','menuSettingsArt','settingsButton']]){const el=$(im);el.src=art50[key].src;el.hidden=false;$(id).classList.add('hasArt');}}
+function title50(){if(!art50)return;cancelAnimationFrame(titleRAF103);$('menuHome').classList.remove('titleWaiting103');if(title.hidden||!title.querySelector('.titleColor50')){title.replaceChildren(image50('titleGray','titleGray50'),image50('titleColor','titleColor50'),image50('pencil','titlePencil50'));}title.style.setProperty('--title50-ratio',art50.titleColor.width+'/'+art50.titleColor.height);title.hidden=false;$('homeMenu').classList.add('titleReady50');for(const [id,im,key] of [['menuStory','menuStoryArt','storyButton'],['menuSurvival','menuSurvivalArt','survivalButton'],['menuSettings','menuSettingsArt','settingsButton']]){const el=$(im);el.src=art50[key].src;el.hidden=false;$(id).classList.add('hasArt');}}
 const SCENE_CLOCK103={title:{rate:.4,end:221,loop:165,buttons:134},intro:{rate:.5,end:88,skip:10},success:{rate:.25,start:0,end:112},failure:{rate:.25,start:114,end:210}};
 function titleFrame103(ticks){const t=ticks*SCENE_CLOCK103.title.rate;return t<221?t:165+(t-221)%56;}
 function sceneCanvas103(cls){const node=document.createElement('canvas');node.className=cls;node.width=1024;node.height=768;node.setAttribute('aria-hidden','true');return node;}
@@ -1498,5 +1498,60 @@ body:not(.in-game):not(.lab-open) #homeMenu{width:min(1024px,calc(100vw - 16px),
 }
 @media(prefers-reduced-motion:reduce){#runResult #resultPaper.stamping111 #resultStamp{visibility:visible}}
 </style>
+<style id="homeLayout112">
+/* Home is a mode-selection screen, not the 4:3 title cinematic. Keep the
+   notebook at native proportions and lay out its interactive artwork separately. */
+body:not(.in-game):not(.lab-open) main{padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+body:not(.in-game):not(.lab-open) #homeMenu{width:min(1024px,100%,calc((100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)))*2));max-width:100%}
+#homeMenu>#menuHome{inset:4% 4% 11%;overflow:visible}
+#homeMenu #menuHome .menuHero{position:relative;width:100%;height:100%;display:grid;grid-template-columns:minmax(0,55fr) minmax(0,45fr);grid-template-rows:minmax(0,1fr);align-items:center;gap:0;min-height:0}
+#homeMenu #menuHome .menuBrand{display:grid;place-items:center;min-width:0;width:100%;height:100%;padding:0 5%}
+#homeMenu #menuHome #title50,#homeMenu #menuHome #title50:has(.titleNative103){width:min(100%,47cqw,125cqh);height:auto;max-width:100%;max-height:none;aspect-ratio:348/215;margin:0;flex:none;align-self:center}
+#homeMenu #menuHome #title50 img{object-fit:contain}
+#homeMenu #menuHome #menuLogo{width:100%;height:auto;max-height:65cqh;max-width:100%;object-fit:contain}
+#homeMenu.titleReady50 #menuHome #menuLogo{display:none!important}
+#homeMenu #menuHome .menuActions{position:static;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(3,minmax(0,1fr));align-items:center;justify-items:center;align-content:center;gap:2cqh 1cqw;width:86%;height:72%;min-height:0;margin:0 auto;padding:0}
+#homeMenu #menuHome .menuActions button{box-sizing:border-box;position:relative;display:grid;place-items:center;margin:0;padding:0;min-width:0;min-height:0;max-width:100%;line-height:1}
+#homeMenu #menuHome .menuActions button[hidden]{display:none!important}
+#homeMenu #menuHome .menuActions button.hasArt,#homeMenu #menuHome #menuShop.uiOriginal,#homeMenu #menuHome #survivalRecords51:has(img:not([hidden])){border:0!important;box-shadow:none!important;background-color:transparent!important}
+#homeMenu #menuHome .menuActions button:focus-visible{outline:2px dashed #52442f;outline-offset:2px}
+#homeMenu #menuHome .menuActions button>img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;margin:0}
+#homeMenu #menuHome .menuActions button>img[hidden]{display:none!important}
+#homeMenu #menuHome #menuStory,#homeMenu #menuHome #menuSurvival{grid-column:1/-1;width:min(100%,29cqw);height:100%;max-height:21cqh;max-width:none;aspect-ratio:auto}
+#homeMenu #menuHome #menuStory{grid-row:1}
+#homeMenu #menuHome #menuSurvival{grid-row:2}
+#homeMenu #menuHome #menuShop{grid-column:1;grid-row:3;width:100%;height:100%;max-height:17cqh;max-width:18cqw;min-width:0!important;min-height:0!important}
+#homeMenu #menuHome #survivalRecords51{grid-column:2;grid-row:3;width:100%;height:100%;max-height:16cqh;max-width:11cqw;min-height:0;gap:0}
+#homeMenu #menuHome #survivalRecords51>img{width:100%;height:100%;max-width:100%;max-height:100%}
+#homeMenu #menuHome #menuSettings{position:absolute;top:0;right:0;width:clamp(36px,7cqw,72px);height:clamp(36px,7cqw,72px);min-height:0!important;max-width:none;z-index:1}
+#homeMenu #menuHome #openChance78{position:absolute;left:0;bottom:0;width:auto;max-width:45%;height:auto;min-height:36px;padding:5px 10px;font-size:clamp(10px,1.5cqw,15px)}
+#homeMenu #menuHome .titleWaiting103 .menuActions,#homeMenu #menuHome.titleWaiting103 .menuActions{visibility:visible;pointer-events:auto}
+#homeMenu #menuHome #survivalRecordPanel51,#homeMenu #menuHome #homeChance78{position:absolute;z-index:4;top:50%;left:50%;transform:translate(-50%,-50%);width:min(85%,320px);max-width:85%;max-height:95%;overflow:auto;margin:0;box-shadow:0 0 0 100cqw #29241b88;padding:16px}
+#homeMenu #menuHome #survivalRecordPanel51[hidden],#homeMenu #menuHome #homeChance78[hidden]{display:none!important}
+#homeMenu #menuHome #survivalRecordPanel51 button,#homeMenu #menuHome #homeChance78 button{min-height:44px}
+@media(orientation:portrait){
+ body:not(.in-game):not(.lab-open) #homeMenu{width:min(100%,520px);height:min(calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom))),740px);aspect-ratio:auto}
+ #homeMenu>#menuHome{inset:4% 6% 9%}
+ #homeMenu #menuHome .menuHero{grid-template-columns:minmax(0,1fr);grid-template-rows:44% 56%;align-items:center}
+ #homeMenu #menuHome .menuBrand{padding:0 3%;align-self:stretch}
+ #homeMenu #menuHome #title50,#homeMenu #menuHome #title50:has(.titleNative103){width:min(100%,84cqw,63cqh);aspect-ratio:348/215;max-height:none}
+ #homeMenu #menuHome .menuActions{width:80%;height:90%;gap:1.4cqh 2cqw}
+ #homeMenu #menuHome #menuStory,#homeMenu #menuHome #menuSurvival{width:min(100%,66cqw);height:100%;max-height:13cqh}
+ #homeMenu #menuHome #menuShop{max-width:35cqw;max-height:10cqh}
+ #homeMenu #menuHome #survivalRecords51{max-width:19cqw;max-height:10cqh}
+ #homeMenu #menuHome #menuSettings{width:clamp(44px,13cqw,65px);height:clamp(44px,13cqw,65px)}
+}
+@media(orientation:landscape) and (max-height:360px){
+ #homeMenu #menuHome .menuActions{height:78%}
+ #homeMenu #menuHome #menuSettings{width:clamp(32px,7cqw,52px);height:clamp(32px,7cqw,52px)}
+}
+</style>
+<script>(function(){
+ const home=$('menuHome'),records=$('survivalRecordPanel51'),chance=$('homeChance78');
+ function close(panel){panel.hidden=true;if(panel===records)$('survivalRecords51').setAttribute('aria-expanded','false');}
+ home.addEventListener('click',e=>{for(const [panel,opener] of [[records,$('survivalRecords51')],[chance,$('openChance78')]]){if(!panel.hidden&&!panel.contains(e.target)&&!opener.contains(e.target))close(panel);}});
+ home.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!records.hidden){close(records);$('survivalRecords51').focus();}if(!chance.hidden){close(chance);$('openChance78').focus();}}});
+ const button=document.createElement('button');button.type='button';button.textContent='Close';button.setAttribute('aria-label','Close survival high scores');button.style.cssText='margin:4px auto;min-height:44px';button.onclick=()=>{close(records);$('survivalRecords51').focus();};records.append(button);
+})();</script>
 </body></html>
 
