@@ -1119,5 +1119,82 @@ body.survival51.in-game #hudPause:not([hidden]){display:block}body.survival51.in
  #menuCampaign #chapterIndex49 button>strong,#menuCampaign .levelCard.chapterPaper49>strong{font-size:clamp(11px,2.2cqw,15px)}
 }
 </style>
+<style id="menuScaling107">
+/* Original notebook: 1024x512. One consistent stage, not independent viewport-scaled elements. */
+body:not(.in-game):not(.lab-open) main{width:100%;max-width:none;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:8px;box-sizing:border-box}
+body:not(.in-game):not(.lab-open) #homeMenu{width:min(1024px,calc(100vw - 16px),calc((100dvh - 16px)*2));height:auto;aspect-ratio:2/1;min-height:0;max-height:calc(100dvh - 16px);padding:0;border:0;box-shadow:none;container-type:size;overflow:hidden;flex:none;background-size:100% 100%;margin:0}
+#homeMenu.original-notebook,#homeMenu.hostedNotebook{background-position:center;background-repeat:no-repeat}
+#homeMenu>#menuHome,#homeMenu>#menuCampaign,#homeMenu>#menuEquipment,#homeMenu>#menuShopView,#homeMenu>#menuSettingsPanel{position:absolute;inset:4% 4% 11%;width:auto;max-width:none;height:auto;min-height:0;margin:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;box-sizing:border-box}
+#homeMenu .menuTop{display:flex;flex-wrap:nowrap;align-items:center;gap:1.2cqw;margin:0;padding:0 0 .7cqw;min-height:0;border-bottom-width:1px;flex-shrink:0}
+#homeMenu .menuTop h2{font-size:clamp(15px,3cqw,30px);line-height:1.1;min-width:0;margin:0 auto 0 0}
+#homeMenu .menuTop button,#menuCampaign button.chapterSkin49{flex:none;min-width:0;min-height:0;width:5.5cqw;height:5.5cqw;padding:0;max-width:none}
+#homeMenu #menuHome{overflow:hidden}
+#homeMenu #menuHome .menuHero{height:100%;min-height:0;display:grid;grid-template-columns:56% 44%;align-items:center;gap:0;overflow:visible}
+#homeMenu .menuBrand{min-width:0;display:grid;place-items:center}
+#homeMenu #title50,#homeMenu #title50:has(.titleNative103){width:min(100%,52cqw,90cqh);max-width:100%;max-height:78cqh;margin:auto}
+#homeMenu .menuActions{width:100%;height:100%;justify-content:center;gap:1.2cqh;position:static}
+#homeMenu .menuActions #menuStory,#homeMenu .menuActions #menuSurvival{width:65%;max-width:26cqw;height:15cqh;min-height:0;margin:0;padding:0}
+#homeMenu .menuActions #menuShop{width:45%;min-width:0;height:12cqh;min-height:0;margin:0;padding:0}
+#homeMenu .menuActions button img{width:100%;height:100%;max-height:none;object-fit:contain}
+#homeMenu .menuActions #menuSettings{width:6cqw;height:6cqw;min-height:0;right:0;top:0;padding:0}
+#homeMenu #menuCampaign{display:flex;flex-direction:column;gap:.7cqh;overflow:hidden}
+#menuCampaign>p.muted,#menuCampaign #chapterMode49,#menuCampaign #chapterSummary{display:none!important}
+#menuCampaign .chapterNav{flex-shrink:0;margin:0;gap:1cqw;min-height:0}
+#menuCampaign .chapterNav strong{font-size:clamp(13px,2.6cqw,25px);line-height:1.1}
+#menuCampaign .chapterNav button{height:5cqw!important;width:5cqw!important;min-width:0;min-height:0}
+#menuCampaign #chapterIndex49:not([hidden]){flex:1;min-height:0;display:flex;align-items:center;gap:1.8cqw;padding:0 1cqw;margin:0;overflow:auto hidden;scroll-snap-type:x mandatory}
+#menuCampaign #chapterIndex49 button{flex:0 0 min(29cqw,60cqh);width:min(29cqw,60cqh);max-width:none;min-width:0;height:auto;aspect-ratio:239/240;min-height:0;padding:0;gap:0}
+#menuCampaign #levelCards:not([hidden]){flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.2cqw;align-items:center;justify-items:center;overflow:visible;margin:0}
+#menuCampaign #levelCards .levelCard.chapterPaper49{width:min(100%,17.5cqw,44cqh);height:auto;aspect-ratio:239/240;max-width:none;min-height:0;min-width:0;padding:0;gap:0}
+#menuCampaign #chapterIndex49 button>strong,#menuCampaign #levelCards .levelCard>strong{font-size:clamp(10px,1.7cqw,18px);line-height:1.05;margin:0;white-space:nowrap}
+#menuCampaign #chapterIndex49 button>small,#menuCampaign #levelCards .levelCard>small{font-size:clamp(8px,1.15cqw,12px);line-height:1.1;margin:0;white-space:normal}
+#chapterScroll100{flex:none;margin:0;min-height:0;gap:1cqw}
+#chapterScroll100 button{min-width:0;min-height:0;width:5cqw;height:4cqw;padding:0}
+#chapterScroll100 span{font-size:clamp(9px,1.4cqw,13px)}
+#campaignActions58{flex:none;justify-content:center;gap:1cqw!important;margin:0;line-height:1.1;min-height:0}
+#campaignActions58 button{min-height:0;margin:0;padding:.5cqw 1cqw;font-size:clamp(10px,1.4cqw,14px)}
+#campaignActions58 span{font-size:clamp(9px,1.2cqw,12px)}
+#homeMenu #menuCampaign.chapterIndexOpen72 #campaignActions58{display:none!important}
+#homeMenu #menuEquipment{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden;gap:.6cqh}
+#menuEquipment .equipTop73{width:100%;min-height:0;margin:0;flex:0 0 auto;max-height:10cqh}
+#menuEquipment #equipBack{height:7cqh;min-height:0;padding:0}
+#menuEquipment #equipBack img{height:100%;max-height:7cqh;width:auto}
+#menuEquipment #equipSheet73{flex:none;width:min(100%,calc(65cqh * 510/335));aspect-ratio:510/335;max-height:65cqh}
+#menuEquipment #equipDescription,#menuEquipment #tombPreview{font-size:clamp(9px,1.2cqw,13px);line-height:1.15;margin:0;padding:0;flex:none}
+#menuEquipment #tombPreview img{max-height:4cqh;width:auto}
+#homeMenu #menuShopView,#homeMenu #menuSettingsPanel{overflow-y:auto;overflow-x:hidden}
+#shopTabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:.5cqw;margin:1cqh 0 0}
+#shopTabs button.uiOriginal{min-height:0;height:9cqh;padding:0;min-width:0}
+#shopGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,17cqw),1fr));gap:1cqw;margin:1cqh 0}
+#shopGrid .catalog46>img{height:12cqh;max-height:none}
+/* Portrait intentionally reflows rather than stretching the landscape artwork. */
+@media(orientation:portrait){
+ body:not(.in-game):not(.lab-open) #homeMenu{width:calc(100vw - 16px);height:min(calc(100dvh - 16px),740px);aspect-ratio:auto;max-height:none;background-size:auto 100%;background-position:center}
+ #homeMenu>#menuHome,#homeMenu>#menuCampaign,#homeMenu>#menuEquipment,#homeMenu>#menuShopView,#homeMenu>#menuSettingsPanel{inset:3% 4% 8%;overflow-y:auto}
+ #homeMenu #menuHome .menuHero{display:flex;flex-direction:column;justify-content:center;gap:2cqh}
+ #homeMenu #title50,#homeMenu #title50:has(.titleNative103){width:90cqw;max-height:44cqh}
+ #homeMenu .menuActions{height:auto;gap:1.5cqh}
+ #homeMenu .menuActions #menuStory,#homeMenu .menuActions #menuSurvival{width:65%;max-width:65cqw;height:9cqh}
+ #homeMenu .menuActions #menuShop{width:45%;height:7cqh}
+ #homeMenu .menuActions #menuSettings{width:12cqw;height:12cqw}
+ #homeMenu .menuTop h2{font-size:clamp(16px,5cqw,24px)}
+ #homeMenu .menuTop button,#menuCampaign button.chapterSkin49{width:11cqw;height:11cqw}
+ #menuCampaign .chapterNav strong{font-size:clamp(16px,5cqw,24px)}
+ #menuCampaign .chapterNav button{width:10cqw!important;height:10cqw!important}
+ #menuCampaign #chapterIndex49:not([hidden]){align-items:center;gap:3cqw}
+ #menuCampaign #chapterIndex49 button{flex-basis:72cqw;width:72cqw;max-width:72cqw}
+ #menuCampaign #levelCards:not([hidden]){flex:0 0 auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.5cqw;overflow:visible;align-items:start}
+ #menuCampaign #levelCards .levelCard.chapterPaper49{width:100%;max-width:42cqw;min-height:0}
+ #menuCampaign #chapterIndex49 button>strong,#menuCampaign #levelCards .levelCard>strong{font-size:clamp(12px,4cqw,18px)}
+ #menuCampaign #chapterIndex49 button>small,#menuCampaign #levelCards .levelCard>small{font-size:clamp(10px,3cqw,12px)}
+ #chapterScroll100 button{width:12cqw;height:10cqw}
+ #campaignActions58 button{font-size:13px;padding:6px 10px}#campaignActions58 span{font-size:11px}
+ #homeMenu #menuEquipment{overflow-y:auto;display:block}
+ #menuEquipment #equipSheet73{width:100%;max-height:none;aspect-ratio:auto}
+ #menuEquipment #equipDescription,#menuEquipment #tombPreview{font-size:12px;margin:4px 0}
+ #shopTabs{grid-template-columns:repeat(3,minmax(0,1fr))}#shopTabs button.uiOriginal{height:7cqh}
+ #shopGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
 </body></html>
 
