@@ -876,7 +876,112 @@ function attachUtilityPreview54(card,key,name){
  draw(0,false);button.onclick=()=>{if(preview52?.button===button){stopPreview52();return;}stopPreview52();if(matchMedia('(prefers-reduced-motion: reduce)').matches){draw(1500,true);return;}const p={button,raf:0,start:performance.now(),reset:()=>draw(0,false)};preview52=p;button.textContent='Stop preview';button.setAttribute('aria-pressed','true');function frame(now){if(preview52!==p)return;if(!canvas.isConnected||$('menuShopView').hidden||document.hidden){stopPreview52();return;}draw(now-p.start,true);p.raf=requestAnimationFrame(frame);}p.raf=requestAnimationFrame(frame);};
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPreview52();});
-const refreshBefore52=refreshShop;refreshShop=function(){stopPreview52();refreshBefore52();if(!$('menuShopView').hidden&&selected46){const cat=$('shopTabs').querySelector('[aria-selected=true]')?.textContent,item=catalog46[cat]?.find(x=>x[0]===selected46),card=Array.from($('shopGrid').querySelectorAll('.catalog46')).find(c=>c.querySelector('h3').textContent===selected46);if(card&&item){if(cat==='Weapons')attachPreview52(card,item[1],previewTiers47.get(selected46)||progress.economy.weaponTiers[item[1]]||1,selected46);else if(cat==='Sidekicks'||cat==='Tombstones')attachAbilityPreview53(card,item[1],selected46);else if(cat==='Utilities')attachUtilityPreview54(card,item[1],selected46);}}};
+// Native sprite-backed, isolated item previews; never advance the real arena or economy.
+const previewBounds109=new WeakMap();
+function previewFit109(d,im,x,y,w,h,angle=0,flip=false){
+ if(!im?.complete||!im.naturalWidth)return false;
+ let b=previewBounds109.get(im);
+ if(!b){
+  const scratch=document.createElement('canvas');scratch.width=im.naturalWidth;scratch.height=im.naturalHeight;
+  const g=scratch.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);
+  let x0=scratch.width,y0=scratch.height,x1=-1,y1=-1;
+  try{const a=g.getImageData(0,0,scratch.width,scratch.height).data;for(let yy=0;yy<scratch.height;yy++)for(let xx=0;xx<scratch.width;xx++){if(a[(yy*scratch.width+xx)*4+3]>16){x0=Math.min(x0,xx);y0=Math.min(y0,yy);x1=Math.max(x1,xx);y1=Math.max(y1,yy);}}}catch{}
+  b=x1>=x0?[x0,y0,x1-x0+1,y1-y0+1]:[0,0,scratch.width,scratch.height];previewBounds109.set(im,b);
+ }
+ const s=Math.min(w/b[2],h/b[3]);d.save();d.translate(x,y);d.rotate(angle);if(flip)d.scale(-1,1);
+ d.drawImage(im,...b,-b[2]*s/2,-b[3]*s/2,b[2]*s,b[3]*s);d.restore();return true;
+}
+function attachNativePreview109(card,key,stage,name){
+ card.classList.add('expandedPreview109');
+ const panel=document.createElement('section');panel.className='preview52 nativePreview109';panel.setAttribute('aria-label',name+' item preview');
+ const canvas=document.createElement('canvas');canvas.width=640;canvas.height=312;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',name+' demonstration using recovered game artwork');
+ const button=document.createElement('button');button.type='button';button.className='playPreview52 detailNative108';button.setAttribute('aria-pressed','false');button.textContent='Play preview';
+ if(uiArt?.shopFrame){button.classList.add('hasNativeFrame108');button.style.setProperty('--details-frame108','url("'+uiArt.shopFrame.src+'")');}
+ const note=document.createElement('small');note.textContent='Reconstructed demonstration using available original artwork.';
+ panel.append(canvas,button,note);card.append(panel);
+ const d=canvas.getContext('2d'),v=visuals,weapon=Object.hasOwn(WEAPON_SHOP55,key),tomb=Object.hasOwn(TOMB_COST73,key),side=Object.hasOwn(SIDE75,key);
+ const index=weapon?WEAPON_SHOP55[key].index:0;
+ const im=(asset,x,y,w,h,angle=0,flip=false)=>previewFit109(d,asset,x,y,w,h,angle,flip);
+ const frame=(bank,t,fps=15)=>bank?.length?bank[Math.floor(Math.max(0,t)*fps)%bank.length]:null;
+ const effect=(bank,t,span)=>bank?.length?bank[Math.min(bank.length-1,Math.floor(clamp(t/span,0,.999)*bank.length))]:null;
+ const item=uiArt?.[stage>1&&tierFamilies47.has(key)?key+stage:key]||uiArt?.[key]||powerIcon69(key);
+ const rigCanvas=document.createElement('canvas');rigCanvas.width=480;rigCanvas.height=320;
+ const rg=rigCanvas.getContext('2d');
+ function hero(x,y,t,ghost=false,gun=0){
+  const rig=ghost?v?.ghostRig71:v?.rig,wi=weaponKey71(gun);
+  const bank=gun===BFG76?v?.bfg76?.[ghost?'ghost':'normal']:(ghost?v?.ghostRig71?.weapons:v?.weaponRig71)?.[wi]?.[(gun===index?stage:1)-1];
+  const n=Math.floor(t*15)%7,head=rig?.head?.[n],legs=rig?.legs?.[n],arm=bank?.[n]||rig?.weapon?.[n];
+  if(!head||!legs||!arm){im(v?.hero,x,y,50,64,0,true);return;}
+  rg.setTransform(1,0,0,1,0,0);rg.clearRect(0,0,480,320);
+  // All native rig components use the same attachment coordinates as drawHeroRig.
+  rg.translate(240,160);rg.scale(-1,1);const ox=143*.8,oy=60*.8,px=143*.8,py=73*.8;
+  rg.drawImage(legs,-ox,-oy);rg.drawImage(arm,-px,-py+py-oy);rg.drawImage(head,-ox,-oy);
+  d.drawImage(rigCanvas,x-120,y-80,240,160);
+ }
+ function enemy(x,y,t,flip=false,alpha=1){d.save();d.globalAlpha=alpha;im(frame(v?.families74?.s1||v?.enemy,t),x,y,42,46,0,flip);d.restore();}
+ function draw(ms,active){
+  const t=active?ms/1000:0,cycle=3.2,p=(t%cycle)/cycle,hit=p>.58;
+  d.setTransform(2,0,0,2,0,0);d.clearRect(0,0,320,156);d.fillStyle='#f5edd8';d.fillRect(0,0,320,156);
+  const paper=v?.notebook?.gameplay||uiArt?.['notebook.gameplay'];
+  if(paper?.complete&&paper.naturalWidth){const scale=Math.max(320/paper.naturalWidth,156/paper.naturalHeight);const w=paper.naturalWidth*scale,h=paper.naturalHeight*scale;d.drawImage(paper,(320-w)/2,(156-h)/2,w,h);}
+  if(weapon||key==='bazooka'){
+   hero(59,81,t,false,weapon?index:0);
+   const targets=[[242,34],[264,78],[242,122]];
+   targets.forEach(([x,y],i)=>enemy(x-(active?Math.min(23,p*35):0),y,t+i*.12,false,hit&&i===1?.45:1));
+   if(key==='bazooka'){if(active){if(p<.55){im(v?.art?.shots?.[2],90+p/.55*160,81,28,22,Math.PI);}else im(effect(v?.effects74?.rocket,p-.55,.45),248,81,98,98);}}
+   else if(active){
+    const gun=WEAPONS[index],interval=Math.max(gun.interval||.2,.07),a=(t%interval)/interval;
+    if(key==='shotgun'||key==='machinegun'||key==='bfg'){
+     const spread=gun.spread||[-.1,0,.1],shot=v?.art?.shots?.[key==='machinegun'?1:0];
+     for(let j=0;j<3;j++){const q=(a+j/3)%1;for(const slope of spread)im(shot,86+q*173,81+Math.sin(slope)*q*173,22,13,Math.PI+slope);}
+    }
+    if(key==='lasergun'||key==='lightninggun'||key==='bfg'){
+     d.save();d.globalAlpha=.72;d.strokeStyle=gun.color;d.lineWidth=key==='lasergun'?5+stage*2:2;d.beginPath();d.moveTo(85,81);
+     if(key==='lasergun')d.lineTo(280,81);else{for(const [x,y] of targets)d.lineTo(x,y);}d.stroke();d.restore();
+    }
+   }
+  }else if(tomb){
+   const bank=v?.effects74?.[key],base=v?.equipmentUI?.[key+'Preview']||item;
+   for(const [i,[dx,dy]] of [[-1,0],[1,0],[.3,-1]].entries()){const q=active?Math.min(.8,p*1.2):0;enemy(160+dx*100*(1-q),82+dy*52*(1-q),t+i*.13,false,hit&&key!=='flame'?.4:1);}
+   im(active&&hit&&bank?.length?effect(bank,p-.58,.42):base,160,85,104,100);
+   if(active&&hit&&key==='midas')for(let i=0;i<3;i++)im(frame(v?.collect78?.coin,t+i*.07),135+i*25,55-24*(p-.58),22,22);
+  }else if(side){
+   hero(141,78,t);const x=key==='burner'?105:182,y=78;
+   im(frame(v?.sideArt75?.[key],t)||item,x,y,53,53);
+   const targets=key==='burner'?[[40,41],[39,115]]:key==='felina'?[[182,25],[182,131]]:[[270,45],[270,111]];
+   targets.forEach(([ex,ey],i)=>enemy(ex,ey,t+i*.11,false,hit&&key!=='zombert'?.5:1));
+   if(active&&key==='zombert')im(frame(v?.sideArt75?.shield,t),141,78,96,96);
+   else if(active){const bank=v?.sideArt75?.[key==='burner'?'fire':key==='cybark'?'gear':'vertical'];for(let j=0;j<4;j++){const q=(p*3+j/4)%1;for(const [ex,ey] of targets)im(frame(bank,t+j*.08),x+(ex-x)*q,y+(ey-y)*q,24,24,key==='cybark'?t*9:Math.atan2(ey-y,ex-x));}}
+  }else if(key==='bow'||key==='turret'){
+   hero(100,78,t);const a=v?.utilityArt77;const x=key==='bow'?77:170;
+   if(key==='bow')im(a?.bow,x,66,44,44);else{im(a?.turretBase,x,95,48,24);im(a?.turretBody,x,72,42,56);}
+   [[258,42],[258,113]].forEach(([ex,ey])=>enemy(ex,ey,t));
+   if(active)for(let i=0;i<5;i++){const q=(p*3+i/5)%1;im(key==='bow'?a?.bowShot:a?.turretShot?.[i%2],x+q*(265-x),78+(i%2?13:-13),30,18,Math.PI);}
+  }else if(key==='equipmentUI.ghost'){
+   hero(93+p*120,59,t);d.save();d.globalAlpha=.75;hero(80+p*120,108,t,true);d.restore();
+  }else if(key==='Bomb'||key==='whiteout'||key==='Shield'||key==='Coin Magnet'||key==='Slow Time'||key==='missile'||key==='marker'||key==='hole'||key==='blossom'){
+   hero(160,78,t);
+   const points=Array.from({length:5},(_,i)=>[160+Math.cos(i*2*Math.PI/5)*106,78+Math.sin(i*2*Math.PI/5)*49]);
+   if(key==='Coin Magnet'){points.forEach(([x,y],i)=>im(frame(v?.collect78?.coin,t+i*.08)||v?.matchUI?.coin,x+(160-x)*(active?p:0),y+(78-y)*(active?p:0),22,22));}
+   else points.forEach(([x,y],i)=>enemy(x,y,key==='Slow Time'?t*.35:t+i*.08,false,hit&&['Bomb','whiteout','hole','blossom'].includes(key)?.35:1));
+   if(active){
+    if(key==='Bomb')im(effect(v?.collect78?.blast,p,.9),160,78,145,145);
+    else if(key==='whiteout')im(effect(v?.sideArt75?.whiteout,p,1),160,78,145,145);
+    else if(key==='Shield')im(frame(v?.sideArt75?.shield,t),160,78,100,100);
+    else if(key==='missile'||key==='blossom'){for(let i=0;i<8;i++){const a=i*Math.PI/4,q=(p*2)%1;im(v?.art?.shots?.[0],160+Math.cos(a)*q*105,78+Math.sin(a)*q*63,key==='missile'?32:22,18,a+Math.PI);}}
+    else if(['marker','hole','Slow Time'].includes(key))im(item,160,78,75,75);
+   }
+  }else{im(item,160,78,126,112);}
+  // Small original item glyph, not a substitute for the animated actor.
+  if(item)im(item,20,135,29,29);
+ }
+ draw(0,false);
+ if(!v||!item)note.textContent='Original preview artwork is unavailable for this item.';
+ if(['marker','hole','Slow Time'].includes(key))note.textContent='Original item artwork; effect animation not yet recovered.';
+ button.onclick=()=>{if(preview52?.button===button){stopPreview52();return;}stopPreview52();if(matchMedia('(prefers-reduced-motion: reduce)').matches){draw(1700,true);return;}const p={button,raf:0,start:performance.now(),reset:()=>draw(0,false)};preview52=p;button.textContent='Stop preview';button.setAttribute('aria-pressed','true');function tick(now){if(preview52!==p)return;if(!canvas.isConnected||$('menuShopView').hidden||document.hidden){stopPreview52();return;}draw(now-p.start,true);p.raf=requestAnimationFrame(tick);}p.raf=requestAnimationFrame(tick);};
+}
+
+const refreshBefore52=refreshShop;refreshShop=function(){stopPreview52();refreshBefore52();if(!$('menuShopView').hidden&&selected46){const cat=$('shopTabs').querySelector('[aria-selected=true]')?.textContent,item=catalog46[cat]?.find(x=>x[0]===selected46),card=Array.from($('shopGrid').querySelectorAll('.catalog46')).find(c=>c.querySelector('h3').textContent===selected46);if(card&&item){if(cat!=='Coins')attachNativePreview109(card,item[1],previewTiers47.get(selected46)||progress.economy.weaponTiers[item[1]]||progress.economy.recovery73.tombs[item[1]]||progress.economy.side75.tiers[item[1]]||1,selected46);}}};
 const previewStyle52=document.createElement('style');previewStyle52.textContent='#shopGrid:has(.preview52){align-items:start}#shopGrid .preview52{width:100%;margin:8px 0 0;display:grid;gap:5px;justify-items:center}#shopGrid .preview52 canvas{width:100%;height:auto;max-width:320px;border:1px dashed #887658;border-radius:4px}#shopGrid .preview52 small{font-size:10px;color:#625641;line-height:1.2}#shopGrid .preview52 button{min-height:44px;margin:0;background:#e9d9aa;border:1px solid #7b674a;border-radius:4px 8px 5px 7px;color:#382d20}';document.head.append(previewStyle52);const style55=document.createElement('style');style55.textContent='#shopGrid .owned55{font-weight:bold;color:#506539}#shopGrid .weaponBuy55{width:100%;white-space:normal;min-height:44px;padding:5px 8px;margin:5px 0}#shopGrid .weaponBuy55:disabled{opacity:.55}#shopGrid .weaponBuy55.uiPurchase::before{width:46px;flex-shrink:0}';document.head.append(style55);
 const oldApply=applyPack;applyPack=async function(...args){const ok=await oldApply(...args);if(ok){applyInterface();window.dispatchEvent(new Event('paperwars:artwork-ready'));}return ok;};const oldAudio=updateAudioUI;updateAudioUI=function(){oldAudio();skin($('menuSound'),audio.enabled?'sound':'muted');};
 async function decodeUI61(path,cache){const r=await artFetch100(path,{cache});if(!r.ok)throw Error('HTTP '+r.status);const txt=await r.text();if(txt.length>1024*1024)throw Error('UI pack too large');const p=JSON.parse(txt),all=[...keys,...matchKeys.map(k=>'matchUI.'+k),...equipKeys.map(k=>'equipmentUI.'+k),'notebook.menu','notebook.equipment','notebook.gameplay'];const loaded={};await Promise.all(all.map(async k=>{if(!Array.isArray(p[k])){if(keys.indexOf(k)>=26)return;throw Error('Missing '+k);}const src=p[k].join('');if(!/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(src))throw Error('Invalid '+k);const im=new Image();await new Promise((ok,bad)=>{im.onload=ok;im.onerror=bad;im.src=src;});if(!im.width||im.width*im.height>1048576)throw Error('Invalid dimensions');loaded[k]=im;}));return loaded;}
@@ -1220,6 +1325,17 @@ body:not(.in-game):not(.lab-open) #homeMenu{width:min(1024px,calc(100vw - 16px),
 #shopGrid .catalog46>button.detailNative108:active{transform:scale(.97)}
 #shopGrid .catalog46>button.detailNative108:focus-visible{outline:2px dashed #5c4c36!important;outline-offset:1px}
 @media(forced-colors:active){#shopGrid .catalog46>button.detailNative108.originalLabel48{color:ButtonText!important;background-image:none!important;border:1px solid ButtonText!important}}
+</style>
+<style id="nativePreview109">
+#shopGrid .catalog46.expandedPreview109{grid-column:1/-1;min-width:0;max-width:100%;padding:clamp(10px,2cqw,22px)}
+#shopGrid .nativePreview109{width:100%;max-width:480px;margin:8px auto;min-width:0}
+#shopGrid .nativePreview109 canvas{width:100%;height:auto;max-width:none;aspect-ratio:640/312;border:0;border-radius:0;object-fit:contain}
+#shopGrid .nativePreview109 small{font-size:clamp(10px,1.25cqw,13px);text-align:center}
+#shopGrid .nativePreview109 .playPreview52{width:min(100%,132px);margin:0 auto;box-shadow:none;border:0;background:transparent;min-height:44px}
+#shopGrid .nativePreview109 .playPreview52.hasNativeFrame108{background:var(--details-frame108) center/contain no-repeat!important}
+#shopGrid .expandedPreview109 .tierPreview47{width:min(100%,350px);margin:0 auto}
+#shopGrid .expandedPreview109 .tierPreview47 img{width:100%;max-height:60px;object-fit:contain}
+#shopGrid .expandedPreview109 .catalogNote{text-align:center}
 </style>
 </body></html>
 
