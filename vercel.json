@@ -1,5 +1,5 @@
 {
   "framework": null,
-  "buildCommand": "mkdir -p dist && cp browser/index.html dist/ && if [ ! -s browser/native-campaign.json ]; then echo 'Native campaign pack missing: supply the private 55-level JSON before deploying.' >&2; exit 1; fi && cp browser/*.json dist/",
+  "buildCommand": "node scripts/prepare-vercel.mjs",
   "outputDirectory": "dist"
 }
