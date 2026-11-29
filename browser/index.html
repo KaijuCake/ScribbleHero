@@ -994,7 +994,7 @@ function attachNativePreview109(card,key,stage,name){
 let catalogCategory110='';
 function closePreview110(){stopPreview52();$('shopPreview110')?.remove();$('menuShopView').inert=false;}
 const viewBefore110=setMenuView;setMenuView=function(...args){closePreview110();selected46='';return viewBefore110(...args);};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('shopPreview110')){e.preventDefault();e.stopImmediatePropagation();$('shopPreview110').querySelector('.previewClose110')?.click();}},true);
+document.addEventListener('keydown',e=>{const dialog=$('shopPreview110');if(!dialog)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();dialog.querySelector('.previewClose110')?.click();}else if(e.key==='Tab'){const buttons=[...dialog.querySelectorAll('button:not(:disabled)')];if(!buttons.length)return;const first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}},true);
 function formatCatalog110(cat){
  for(const card of $('shopGrid').querySelectorAll('.catalog46')){
   const item=card.dataset.item,detail=card.querySelector('button.detailNative108'),h=card.querySelector('h3'),im=card.querySelector(':scope>img'),info=card.querySelector(':scope>p:not(.owned55):not(.catalogNote)'),owned=card.querySelector('.owned55');
@@ -1013,7 +1013,7 @@ function formatCatalog110(cat){
   if(owned){owned.classList.add('owned110');actions.append(owned);}
   card.querySelectorAll(':scope>.catalogNote').forEach(n=>{n.hidden=true;});
   card.querySelectorAll(':scope>.tierPreview47').forEach(n=>{if(!card.classList.contains('previewSelected110'))n.hidden=true;});
-  if(info)info.classList.add('description110');if(im)im.classList.add('catalogIcon110');
+  if(info)info.classList.add('description110');if(im)im.classList.add('catalogIcon110');if(!buy){const msg=card.querySelector(':scope>.catalogNote');if(msg&&info){info.title=msg.textContent;}if(cat==='Coins')price.textContent='Unavailable';}
   card.append(actions);card.classList.add('catalogRef110');
  }
 }
@@ -1044,7 +1044,7 @@ window.paperwarsLoadUI=loadUI;void loadUI();const reload61=document.createElemen
 @media(forced-colors:active){.originalLabel48{color:ButtonText!important;background-image:none!important}}
 </style><script>
 (function(){
-const selectors='#equipSheet73>h2,#menuShopView .menuTop h2,#menuSettingsPanel .menuTop h2,#menuCampaign .menuTop h2,#menuEquipment .menuTop h2,#menuEquipment h3,#shopGrid .catalog46 h3,#settingsPaper .settingRow strong,#settingsPaper .settingRow button,#resultStats span:nth-child(odd),#pauseTitle,#shopGrid .catalog46 button[aria-expanded]';
+const selectors='#equipSheet73>h2,#menuShopView .menuTop h2,#menuSettingsPanel .menuTop h2,#menuCampaign .menuTop h2,#menuEquipment .menuTop h2,#menuEquipment h3,#shopGrid .catalog46 h3,#settingsPaper .settingRow strong,#settingsPaper .settingRow button,#resultStats span:nth-child(odd),#pauseTitle,#shopGrid .catalog46 button[aria-expanded],#shopPreview110 .previewHeader110 strong';
 const labels=new Map();let queued=false;
 const status=document.createElement('p');status.id='labelStatus48';status.setAttribute('role','status');status.textContent='Original lettering loading…';$('settingsAdvanced').prepend(status);
 function refresh(){queued=false;document.querySelectorAll(selectors).forEach(node=>{const im=labels.get(node.textContent.trim());if(!im||node.classList.contains('uiOriginal')){node.classList.remove('originalLabel48');node.style.removeProperty('--label48');node.style.removeProperty('--ratio48');return;}node.classList.add('originalLabel48');node.style.setProperty('--label48','url("'+im.src+'")');node.style.setProperty('--ratio48',String(im.width/im.height));});}
@@ -1398,7 +1398,7 @@ body:not(.in-game):not(.lab-open) #homeMenu{width:min(1024px,calc(100vw - 16px),
 #shopGrid .catalogRef110 .catalogActions110{grid-column:2;grid-row:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7cqh;min-height:0;min-width:0}
 #shopGrid .catalogPrice110{display:flex;align-items:center;justify-content:center;gap:3px;font-weight:700;font-size:clamp(10px,1.9cqw,18px);white-space:nowrap}
 #shopGrid .catalogPrice110 img{width:clamp(12px,2cqw,20px);height:auto;margin:0}
-#shopGrid .catalogActions110 .filmPreview110{position:relative;width:min(100%,13cqw);height:auto;min-height:0;aspect-ratio:1.03;margin:0;padding:0;border:3px solid #342b24!important;border-radius:1px;box-shadow:none!important;background:#e9cc65!important;color:transparent!important;font-size:0;overflow:hidden}
+#shopGrid .catalogActions110 .filmPreview110{position:relative;width:min(100%,13cqw);height:auto;min-height:0;aspect-ratio:1.03;margin:0;padding:0;border:3px solid #342b24!important;border-radius:1px;box-shadow:none!important;background:#e9cc65!important;color:transparent!important;font-size:0;overflow:hidden;box-shadow:inset 0 -5px #342b24!important}
 #shopGrid .catalogActions110 .filmPreview110::before{content:'';position:absolute;inset:0 0 auto;height:12%;background:repeating-linear-gradient(90deg,#342b24 0 12%,#f7eed7 12% 24%);border-bottom:2px solid #342b24}
 #shopGrid .catalogActions110 .filmPreview110::after{content:'';position:absolute;top:30%;left:35%;width:0;height:0;border-top:solid 2.1cqh transparent;border-bottom:solid 2.1cqh transparent;border-left:solid 3.3cqh #39a5d1;filter:drop-shadow(1px 1px 0 #283848) drop-shadow(-1px -1px 0 #283848)}
 #shopGrid .catalogStars110{display:flex;justify-content:center;gap:1px;width:100%}
@@ -1407,7 +1407,7 @@ body:not(.in-game):not(.lab-open) #homeMenu{width:min(1024px,calc(100vw - 16px),
 #shopGrid .catalogActions110 button.purchase110{height:10cqh;min-height:0;color:transparent!important;background:var(--purchase110) center/contain no-repeat!important;border:0!important;box-shadow:none!important}
 #shopGrid .catalogActions110 button.purchase110::before{display:none!important}
 #shopGrid .catalogActions110 .owned110{font-size:clamp(8px,1cqw,12px);text-align:center;margin:0;line-height:1}
-#shopGrid .catalogRef110>.tierStars100{display:none}
+#shopGrid .catalogRef110 .tierStars100{display:none!important}
 #shopPreview110{position:absolute;inset:3% 4% 8%;z-index:12;display:flex;flex-direction:column;align-items:center;gap:.5cqh;background:#f3e8cd;box-shadow:0 0 0 100cqw #29241b88;border:2px solid #796951;padding:1.3cqh 2cqw;overflow:auto;overscroll-behavior:contain}
 #shopPreview110 .previewHeader110{display:flex;align-items:center;justify-content:space-between;gap:1cqw;width:100%;flex:none}
 #shopPreview110 .previewHeader110 strong{font-size:clamp(14px,2.5cqw,24px);flex:1;min-width:0;text-align:center}
