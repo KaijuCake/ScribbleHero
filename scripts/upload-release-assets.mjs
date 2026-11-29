@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 
+if(process.platform==='win32') throw Error('Run this script from macOS, Linux or WSL');
 const dir=process.argv[2];
 if(!dir) throw Error('Usage: node scripts/upload-release-assets.mjs /path/to/extracted-assets');
 const linked=JSON.parse(await readFile('.vercel/project.json','utf8'));
@@ -19,7 +20,7 @@ for(const name of Object.keys(manifest.files)) verify(name,await readFile(join(d
 console.log('All local release packs match '+manifest.engine);
 const tmp=await mkdtemp(join(tmpdir(),'paperwars-verify-'));
 const host='uwlwxsxzyw1itocj.private.blob.vercel-storage.com';
-const cli=(args)=>spawnSync('vercel',args,{stdio:'inherit',shell:process.platform==='win32'});
+const cli=(args)=>spawnSync('vercel',args,{stdio:'inherit',shell:false});
 try{
   for(const name of Object.keys(manifest.files)){
     const pathname=manifest.engine+'/'+name;
