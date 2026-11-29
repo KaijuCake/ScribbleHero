@@ -1,5 +1,5 @@
 {
   "framework": null,
-  "buildCommand": "mkdir -p dist && cp browser/index.html dist/ && for f in artwork-v29 shop-ui-v45 shop-ui-v47 ui-labels-v48 chapter-ui-v49 start-ui-v51; do if [ -f browser/$f.json ]; then cp browser/$f.json dist/ || exit 1; fi; done",
+  "buildCommand": "mkdir -p dist && cp browser/index.html dist/ && if [ ! -s browser/native-campaign.json ]; then echo 'Native campaign pack missing: supply the private 55-level JSON before deploying.' >&2; exit 1; fi && cp browser/*.json dist/",
   "outputDirectory": "dist"
 }
