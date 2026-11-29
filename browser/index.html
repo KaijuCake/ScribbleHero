@@ -1026,12 +1026,12 @@ function attachNativePreview109(card,key,stage,name){
   if(!rig?.head||!rig?.legs){im(v?.hero,x,y,50,64,0,true);return;}
   const interval=nativeGun81(gun,tier)?.interval||.2;
   const shot=t>0?Math.floor(t/interval)*interval:-Infinity;
-  const g={hero:{x,y},weapon:gun,weaponTiers55:{[wi]:tier},elapsed:t,lastShot:shot,heroAnimTicks70:Math.floor(t*60),moving:false,lastBazookaShot114:bazooka&&t>0?Math.floor(t/3.2)*3.2:-Infinity,bazookaAim114:{x:x+100,y}};
+  const g={hero:{x,y},weapon:gun,weaponTiers55:{[wi]:tier},elapsed:t,lastShot:shot,heroAnimTicks70:Math.floor(t*60),moving:false,lastBazookaShot114:bazooka&&t>0?Math.floor(t/WEAPONS[BAZOOKA64].interval)*WEAPONS[BAZOOKA64].interval:-Infinity,bazookaAim114:{x:x+100,y}};
   drawHeroRig(rig,g,{x:x+100,y},ghost,d);
  }
  function enemy(x,y,t,flip=false,alpha=1){d.save();d.globalAlpha=alpha;im(frame(v?.families74?.s1||v?.enemy,t),x,y,42,46,0,flip);d.restore();}
  function draw(ms,active){
-  const t=active?ms/1000:0,cycle=3.2,p=(t%cycle)/cycle,hit=p>.58;
+  const t=active?ms/1000:0,cycle=key==='bazooka'?WEAPONS[BAZOOKA64].interval:3.2,p=(t%cycle)/cycle,hit=p>.58;
   d.setTransform(2,0,0,2,0,0);d.clearRect(0,0,320,156);d.fillStyle='#f5edd8';d.fillRect(0,0,320,156);
   const paper=v?.notebook?.gameplay||uiArt?.['notebook.gameplay'];
   if(paper?.complete&&paper.naturalWidth){const scale=Math.max(320/paper.naturalWidth,156/paper.naturalHeight);const w=paper.naturalWidth*scale,h=paper.naturalHeight*scale;d.drawImage(paper,(320-w)/2,(156-h)/2,w,h);}
@@ -1039,7 +1039,7 @@ function attachNativePreview109(card,key,stage,name){
    hero(59,81,t,false,weapon?index:0,key==='bazooka');
    const targets=[[242,34],[264,78],[242,122]];
    targets.forEach(([x,y],i)=>enemy(x-(active?Math.min(23,p*35):0),y,t+i*.12,false,hit&&i===1?.45:1));
-   if(key==='bazooka'){if(active){if(p<.55){im(v?.art?.shots?.[2],90+p/.55*160,81,28,22,Math.PI);}else drawRocketPreview114(d,effect(v?.effects74?.rocket,p-.55,.45),248,81,98);}}
+   if(key==='bazooka'){if(active){const gun=WEAPONS[BAZOOKA64],age=t%gun.interval,flight=160/(gun.speed*.46),blast=.24;if(age<flight){im(v?.art?.shots?.[2],88+age/flight*160,81,23,23,Math.PI);}else if(age<flight+blast){drawRocketPreview114(d,effect(v?.effects74?.rocket,age-flight,blast),248,81,98);}}}
    else if(active){
     const gun=nativeGun81(index,stage),interval=Math.max(gun.interval||.2,.016),a=(t%interval)/interval;
     if(key==='shotgun'||key==='machinegun'||key==='bfg'){
