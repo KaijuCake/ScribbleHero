@@ -1104,6 +1104,20 @@ body.survival51.in-game #hudPause:not([hidden]){display:block}body.survival51.in
 #hudWeapons63 button.hasMatchArt{grid-template-rows:minmax(0,1fr)}
 #hudWeapons63 button.hasMatchArt>img{width:100%;height:100%;max-height:none;max-width:100%;object-fit:contain;object-position:center}
 #hudWeapons63 button.hasMatchArt .ammo63{bottom:0;right:0;padding:1px 3px;min-width:12px;text-align:center;font-size:10px;line-height:1;white-space:nowrap}
+
+/* The visible paper frame has a decorative bottom edge. Reserve the inner
+   rectangle in the card's own coordinate system rather than viewport pixels. */
+#menuCampaign #chapterIndex49 button,#menuCampaign .levelCard.chapterPaper49{
+ padding:0;gap:0;grid-template-columns:12% minmax(0,1fr) 12%;
+ grid-template-rows:12% minmax(0,1fr) auto auto 17%;
+}
+#menuCampaign #chapterIndex49 button>.pageArt49,#menuCampaign .levelCard.chapterPaper49>.pageArt49{grid-column:2;grid-row:2}
+#menuCampaign #chapterIndex49 button>strong,#menuCampaign .levelCard.chapterPaper49>strong{grid-column:2;grid-row:3;margin:2px 0 1px}
+#menuCampaign #chapterIndex49 button>small,#menuCampaign .levelCard.chapterPaper49>small{grid-column:2;grid-row:4;margin:0}
+#menuCampaign .levelCard.chapterPaper49 .completion100{top:8%;right:8%;bottom:auto;z-index:2}
+@media(max-height:500px) and (orientation:landscape){
+ #menuCampaign #chapterIndex49 button>strong,#menuCampaign .levelCard.chapterPaper49>strong{font-size:clamp(11px,2.2cqw,15px)}
+}
 </style>
 </body></html>
 
