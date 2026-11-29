@@ -934,10 +934,39 @@ const SCENE_CLOCK103={title:{rate:.4,end:221,loop:165,buttons:134},intro:{rate:.
 function titleFrame103(ticks){const t=ticks*SCENE_CLOCK103.title.rate;return t<221?t:165+(t-221)%56;}
 function sceneCanvas103(cls){const node=document.createElement('canvas');node.className=cls;node.width=1024;node.height=768;node.setAttribute('aria-hidden','true');return node;}
 function drawScene103(node,name,frame,omit=null){const d=node.getContext('2d'),groups=visual101?.animations?.[name];if(!groups)return 0;d.setTransform(1,0,0,1,0,0);d.clearRect(0,0,node.width,node.height);d.setTransform(node.width/2048,0,0,node.height/1536,0,0);return renderLayerGroup101(groups,0,clamp(frame,0,groups[0].duration-1),0,d,omit);}
+// LevelStart's chapter imprint is centered at x=512 in the native 1024x768
+// coordinate space. Use that layer as the single anchor for the stamp and number.
+function drawPageStart106(node,frame){
+ const d=node.getContext('2d'),groups=visual101?.animations?.page_start;
+ if(!groups)return;
+ d.setTransform(1,0,0,1,0,0);d.clearRect(0,0,node.width,node.height);
+ d.setTransform(node.width/1024,0,0,node.height/768,0,0);
+ const k=layerKey101(groups[0].layers[3],frame),id=arena.campaign?.plan.progressId,n=Number(id?.slice(0,-1));
+ if(k&&k[7]>0&&frame>10){
+  const [alpha,w,h,ox,oy,x,y,a,b,c,e]=k.slice(7);
+  const nx=Math.hypot(a,b)||1,ny=Math.hypot(c,e)||1;
+  const im=art50[!id?'survival':n===11?'bonus':'chapter'];
+  if(im){
+   d.save();d.globalAlpha*=clamp(alpha,0,1);d.transform(a/nx,b/nx,c/ny,e/ny,x,y);
+   const numbered=!!id&&n>=1&&n<=10;
+   const width=w,height=numbered?h:w*im.height/im.width,top=oy+(h-height)/2;
+   d.drawImage(im,ox,top,width,height);
+   if(numbered){
+    const num=art50['number'+n],nh=h*.51,nw=nh*num.width/num.height;
+    d.drawImage(num,ox+w*.862-nw/2,oy+h*.50-nh/2,nw,nh);
+   }
+   d.fillStyle='#402e25';d.font='bold 23px Georgia,serif';d.textAlign='center';d.textBaseline='top';
+   if(id)d.fillText('Page '+id.slice(-1),ox+w/2,top+height+18);
+   d.restore();
+  }
+ }
+ renderLayerGroup101(groups,0,clamp(frame,0,groups[0].duration-1),0,d,new Set([3]));
+}
+
 let titleCanvas103=null,titleEpoch103=0,titleRAF103=0,introRAF103=0,introCanvas103=null;
 function startTitle103(){if(titleCanvas103?.isConnected)return;cancelAnimationFrame(titleRAF103);titleCanvas103=sceneCanvas103('titleNative103');title.replaceChildren(titleCanvas103);title.style.setProperty('--title50-ratio','4/3');titleEpoch103=performance.now();const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;const play=now=>{if(!titleCanvas103?.isConnected)return;const f=reduced?165:titleFrame103((now-titleEpoch103)*.06);title.dataset.frame103=f.toFixed(2);$('menuHome').classList.toggle('titleWaiting103',!reduced&&(now-titleEpoch103)*.024<=134);if(menuView==='home')drawScene103(titleCanvas103,'title_anim',f,new Set([1,2,3,4,5,6]));if(!reduced)titleRAF103=requestAnimationFrame(play);};play(titleEpoch103);}
 function stopIntro103(){cancelAnimationFrame(introRAF103);stopCinematic104();introCanvas103?.remove();introCanvas103=null;overlay.classList.remove('nativeIntro103');skip.hidden=false;}
-function startIntro103(){introCanvas103=sceneCanvas103('introNative103');overlay.prepend(introCanvas103);overlay.classList.add('nativeIntro103');skip.hidden=true;const started=performance.now();const play=now=>{if(!entry||!introCanvas103)return;const f=(now-started)*.03;overlay.dataset.frame103=f.toFixed(2);if(f>=88){clear50(true);return;}drawScene103(introCanvas103,'page_start',f,new Set([3]));skip.hidden=f<=10;overlay.classList.toggle('introTextReady103',f>10);introRAF103=requestAnimationFrame(play);};play(started);}
+function startIntro103(){introCanvas103=sceneCanvas103('introNative103');overlay.prepend(introCanvas103);overlay.classList.add('nativeIntro103');skip.hidden=true;const started=performance.now();const play=now=>{if(!entry||!introCanvas103)return;const f=(now-started)*.03;overlay.dataset.frame103=f.toFixed(2);if(f>=88){clear50(true);return;}drawPageStart106(introCanvas103,f);skip.hidden=f<=10;overlay.classList.toggle('introTextReady103',f>10);introRAF103=requestAnimationFrame(play);};play(started);}
 // Private cinematic images are decoded on demand and never added to the core artwork bank.
 let cinematic104=null,cinematicRAF104=0;const seenCinematics104=new Set();
 function chapterScene104(id){return id==='11'?'FTUE_anim':id==='101'?'bg9_transition':null;}
@@ -949,7 +978,7 @@ function startCinematic104(id){const name=chapterScene104(id);if(!name)return fa
 window.addEventListener('paperwars:artwork-ready',title50);
 const pause50=setPaused;setPaused=function(v){if(entry&&!v)return;return pause50(v);};
 function clear50(resume){if(!entry)return;stopIntro103();const same=entry.arena===arena;entry=null;clearTimeout(timer);overlay.hidden=true;document.body.classList.remove('entry50');if(resume&&same&&document.body.classList.contains('in-game')&&!document.hidden){pause50(false);c.focus();}}
-function begin50(){if(!art50||!document.body.classList.contains('in-game')||finished()||stress)return;clear50(false);const id=arena.campaign?.plan.progressId,n=Number(id?.slice(0,-1));if(id&&(!Number.isInteger(n)||n<1||n>11))return;entry={arena};pause50(true);document.body.classList.add('entry50');ink.replaceChildren();if(!id){ink.append(image50('survival'));page.textContent='Survival';}else if(n===11){ink.append(image50('bonus'));page.textContent='Page '+id.slice(-1);}else{ink.append(image50('chapter','chapter50'),image50('number'+n,'number50'));page.textContent='Page '+id.slice(-1);}tool.src=art50.stamp.src;overlay.hidden=false;overlay.setAttribute('aria-label',id?'Chapter '+n+', '+page.textContent:'Survival mode');skip.focus();if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&startCinematic104(id))return;startStamp104();}
+function begin50(){if(!art50||!document.body.classList.contains('in-game')||finished()||stress)return;clear50(false);const id=arena.campaign?.plan.progressId,n=Number(id?.slice(0,-1));if(id&&(!Number.isInteger(n)||n<1||n>11))return;entry={arena};pause50(true);document.body.classList.add('entry50');ink.replaceChildren();ink.classList.toggle('chapterStamp106',!!id&&n>=1&&n<=10);if(!id){ink.append(image50('survival'));page.textContent='Survival';}else if(n===11){ink.append(image50('bonus'));page.textContent='Page '+id.slice(-1);}else{ink.append(image50('chapter','chapter50'),image50('number'+n,'number50'));page.textContent='Page '+id.slice(-1);}tool.src=art50.stamp.src;overlay.hidden=false;overlay.setAttribute('aria-label',id?'Chapter '+n+', '+page.textContent:'Survival mode');skip.focus();if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&startCinematic104(id))return;startStamp104();}
 function skipEntry104(){if(skip.hidden)return;if(cinematic104){finishCinematic104(true);return;}clear50(true);}skip.onclick=skipEntry104;overlay.addEventListener('pointerdown',e=>{if(e.target!==skip&&!skip.hidden)skipEntry104();});window.addEventListener('keydown',e=>{if(entry){if(e.code==='Escape'||e.code==='Space'||e.code==='Enter'){e.preventDefault();if(!skip.hidden)skipEntry104();}e.stopImmediatePropagation();}},true);window.addEventListener('blur',()=>clear50(false));document.addEventListener('visibilitychange',()=>{if(document.hidden)clear50(false);});const view50=setMenuView;setMenuView=function(v){clear50(false);view50(v);if(v==='home')title50();};
 for(const id of ['equipStart','menuSurvival']){const b=$(id),old=b.onclick;if(typeof old==='function')b.onclick=function(e){const value=old.call(this,e);if(value&&typeof value.then==='function')value.then(begin50);else begin50();return value;};}
 async function load50(){try{const r=await artFetch100('start-ui-v51.json',{cache:'no-cache'});if(!r.ok)throw Error('HTTP');const raw=await r.text();if(raw.length>512*1024)throw Error('size');const data=JSON.parse(raw),keys=['chapter','stamp','pencil','titleGray','titleColor','survival','bonus','storyButton','survivalButton','settingsButton','results','trophy',...Array.from({length:10},(_,i)=>'number'+(i+1))];const loaded={};await Promise.all(keys.map(async key=>{const src=data[key]?.join('');if(!/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(src))throw Error('format');const im=new Image();await new Promise((ok,bad)=>{im.onload=ok;im.onerror=bad;im.src=src;});if(!im.width||!im.height||im.width>480||im.height>300)throw Error('dimensions');loaded[key]=im;}));art50=loaded;survivalArt51=loaded;title50();const trophy=$('survivalRecords51')?.querySelector('img');if(trophy){trophy.src=loaded.trophy.src;trophy.hidden=false;}if(arena.survival51&&resultShown)refreshMatchArt();status.textContent=keys.length+' original title and entry images ready';}catch{status.textContent='Title/entry artwork unavailable · fallback active';}}void load50();
@@ -1030,5 +1059,51 @@ body.survival51.in-game #hudPause:not([hidden]){display:block}body.survival51.in
 #menuEquipment #equipSheet73 #equipShop,#menuEquipment #equipSheet73 #equipStart{min-height:0;height:11%;bottom:1%}
 #menuEquipment #equipDescription,#menuEquipment #tombPreview{font-size:10px;line-height:1.15;padding:1px;margin:1px 0;text-align:center}
 }
-</style><style>#start50.cinematic104 .entryInk50,#start50.cinematic104 .entryPage50,#start50.cinematic104 .entryTool50{visibility:hidden}#start50 .chapterNative104{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}#start50.cinematic104 button{z-index:2}#start50.cinematic104 button[hidden]{display:none}</style><style id="cinematic105">#chapterClear105{position:fixed;inset:0;z-index:2147483000;background:#f0e6ce;display:grid;place-items:center;overflow:hidden;isolation:isolate}#chapterClear105 canvas{width:100%;height:100%;object-fit:contain;pointer-events:none}#chapterClear105 button{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right));min-width:76px;min-height:44px;z-index:2;background:#f5e8c5;color:#43372a;border:1px solid #77664a;border-radius:3px}#chapterClear105 span{position:absolute;top:12px;left:12px;color:#43372a}#chapterClear105 span[hidden]{display:none}</style></body></html>
+</style><style>#start50.cinematic104 .entryInk50,#start50.cinematic104 .entryPage50,#start50.cinematic104 .entryTool50{visibility:hidden}#start50 .chapterNative104{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}#start50.cinematic104 button{z-index:2}#start50.cinematic104 button[hidden]{display:none}</style><style id="cinematic105">#chapterClear105{position:fixed;inset:0;z-index:2147483000;background:#f0e6ce;display:grid;place-items:center;overflow:hidden;isolation:isolate}#chapterClear105 canvas{width:100%;height:100%;object-fit:contain;pointer-events:none}#chapterClear105 button{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right));min-width:76px;min-height:44px;z-index:2;background:#f5e8c5;color:#43372a;border:1px solid #77664a;border-radius:3px}#chapterClear105 span{position:absolute;top:12px;left:12px;color:#43372a}#chapterClear105 span[hidden]{display:none}</style><style id="visualPlacement106">
+/* Preserve the original chapter stamp proportions; its number is ink inside the border. */
+#start50 .entryInk50.chapterStamp106{display:block;width:min(72%,440px);aspect-ratio:371/78;gap:0}
+#start50 .entryInk50.chapterStamp106 .chapter50{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}
+#start50 .entryInk50.chapterStamp106 .number50{position:absolute;left:86.2%;top:50%;width:auto;height:51%;max-width:18%;max-height:none;transform:translate(-50%,-50%);object-fit:contain}
+#start50.nativeIntro103 .entryInk50,#start50.nativeIntro103 .entryPage50{visibility:hidden!important}
+#start50 .entryTool50{object-position:center;left:54%;width:clamp(42px,18%,170px)}
+/* Chapter/page frames are square atlas assets. Allocate separate rows for art and labels. */
+#menuCampaign #chapterIndex49 button,#menuCampaign .levelCard.chapterPaper49{box-sizing:border-box;aspect-ratio:239/240;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;align-content:stretch;gap:3px;padding:9% 9% 11%}
+#menuCampaign #chapterIndex49 button{padding:clamp(10px,2vw,25px)}
+#menuCampaign .levelCard.chapterPaper49{padding:clamp(7px,1.2vw,14px)}
+#menuCampaign #chapterIndex49 button img.pageArt49,#menuCampaign .levelCard.chapterPaper49 img.pageArt49{width:100%;height:100%;max-width:100%;max-height:100%;min-height:0;object-fit:contain;margin:0;align-self:center}
+#menuCampaign #chapterIndex49 button strong,#menuCampaign .levelCard.chapterPaper49 strong,#menuCampaign #chapterIndex49 button small,#menuCampaign .levelCard.chapterPaper49 small{max-width:100%;overflow-wrap:anywhere;line-height:1.1;margin:0}
+#menuCampaign #chapterIndex49 .lock49,#menuCampaign .levelCard.chapterPaper49 .lock49{z-index:2;top:6%;right:6%;width:12%!important;height:16%!important;max-width:26px;max-height:35px;margin:0}
+#menuCampaign .levelCard.chapterPaper49 .completion100{right:6%;bottom:6%;width:12%;height:12%;max-width:22px;max-height:22px;margin:0}
+#menuCampaign .levelCard.chapterPaper49[data-state=cleared] small{padding-right:0}
+@media(max-height:500px) and (orientation:landscape){
+ #menuCampaign #chapterIndex49 button{flex-basis:27%;max-width:min(180px,42dvh)}
+ #menuCampaign #chapterIndex49 button small,#menuCampaign .levelCard.chapterPaper49 small{font-size:10px}
+}
+@media(max-width:600px) and (orientation:portrait){
+ #menuCampaign #chapterIndex49 button{flex-basis:57%;min-width:150px;max-width:245px}
+ #menuCampaign .levelCard.chapterPaper49{min-height:100px}
+}
+/* The inventory badges must not inherit the equipment icon's size. */
+#menuEquipment #equipSheet73 .weaponChoice>img,#menuEquipment #equipSheet73 .tombChoice>img{flex:1 1 0;min-width:0;max-width:72%;height:100%;object-fit:contain;object-position:center}
+#menuEquipment #equipSheet73 .tick{flex-shrink:0;align-self:center;aspect-ratio:1}
+#menuEquipment #extraSlots73 .extraSlot73>img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+#menuEquipment #extraSlots73 .extraCount73{right:0;bottom:0;padding:1px 3px;min-width:14px;min-height:14px;line-height:1;box-sizing:border-box;z-index:1;white-space:nowrap}
+#menuEquipment #extraSlots73 .extraCount73 img{width:11px;height:11px;object-fit:contain}
+#menuEquipment #equipSheet73 .hasMatchArt img{display:block;max-width:100%;max-height:100%;margin:auto;object-fit:contain}
+/* Stable tab sizes and centered catalog artwork instead of stretched flex rows. */
+#shopTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;gap:4px}
+#shopTabs button.uiOriginal{width:100%;min-width:0;min-height:44px;height:clamp(44px,7vw,70px);background-size:contain!important;transform:none!important}
+#shopTabs button.uiOriginal[aria-selected=true]{transform:none!important}
+#shopGrid .catalog46>img{display:block;width:100%;height:64px;max-width:100%;object-fit:contain;object-position:center;margin:3px auto}
+#shopGrid .catalog46 h3.originalLabel48{background-size:contain!important}
+@media(max-width:600px) and (orientation:portrait){#shopTabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Power-up art follows the actual game stage, not the browser viewport. */
+#matchStage{container-type:inline-size}
+#hudWeapons63{flex-wrap:wrap;justify-content:flex-end;gap:2px;max-width:96%}
+#hudWeapons63 button{flex:0 0 auto;width:clamp(44px,6.2cqw,62px);height:clamp(44px,6.2cqw,62px);min-width:44px;min-height:44px;aspect-ratio:1;margin:0!important;padding:3px;position:relative}
+#hudWeapons63 button.hasMatchArt{grid-template-rows:minmax(0,1fr)}
+#hudWeapons63 button.hasMatchArt>img{width:100%;height:100%;max-height:none;max-width:100%;object-fit:contain;object-position:center}
+#hudWeapons63 button.hasMatchArt .ammo63{bottom:0;right:0;padding:1px 3px;min-width:12px;text-align:center;font-size:10px;line-height:1;white-space:nowrap}
+</style>
+</body></html>
 
