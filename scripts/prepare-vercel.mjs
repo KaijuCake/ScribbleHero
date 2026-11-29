@@ -83,9 +83,13 @@ const manifest = {
   }
 };
 const sourceDir = process.env.PAPERWARS_PACK_DIR || 'browser';
-const token = process.env.PAPERWARS_PACK_TOKEN;
-const origin = process.env.PAPERWARS_PACK_ORIGIN
-  ? new URL(process.env.PAPERWARS_PACK_ORIGIN) : null;
+// The linked private store supplies its credential only at build time.
+const privateOrigin = new URL('https://uwlwxsxzyw1itocj.private.blob.vercel-storage.com/'+manifest.engine+'/');
+const customOrigin = process.env.PAPERWARS_PACK_ORIGIN;
+const blobToken = process.env.BLOB_READ_WRITE_TOKEN;
+const origin = customOrigin ? new URL(customOrigin) : blobToken ? privateOrigin : null;
+// Never forward the Blob credential to a different host.
+const token = customOrigin ? process.env.PAPERWARS_PACK_TOKEN : blobToken;
 if (origin && (origin.protocol !== 'https:' || origin.username ||
     origin.password || origin.search || origin.hash ||
     origin.hostname.endsWith('.vercel.app') || !origin.pathname.endsWith('/'))) {
@@ -122,7 +126,7 @@ async function getPack(name) {
     if(!origin) throw Error('Missing required pack '+name+'; configure PAPERWARS_PACK_DIR or PAPERWARS_PACK_ORIGIN');
     const response=await fetch(new URL(name,origin),{
       redirect:'error', signal:AbortSignal.timeout(60000),
-      headers:token?{Authorization:'Bearer '+token}:{}
+      headers:token?{Authorization:'Bearer '+token}:{}, cache:'no-store'
     });
     if(!response.ok) throw Error(name+' asset source HTTP '+response.status);
     const reader=response.body.getReader();
