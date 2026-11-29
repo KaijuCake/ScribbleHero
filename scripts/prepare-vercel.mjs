@@ -1,6 +1,8 @@
-import { mkdir, readFile, writeFile, rm } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, rm, mkdtemp } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { execFileSync } from 'node:child_process';
 
 // Release lock derived from the private v0.1.05 standalone, not a live deployment.
 // To update, audit the new private release and replace its version and complete lock.
@@ -145,10 +147,59 @@ async function getPack(name) {
   console.log('Verified '+name+' ('+bytes.length+' bytes)');
   return bytes;
 }
+
+// Single immutable ZIP uploaded to the root of the linked private store.
+const archiveName='paperwars-v0.1.05-verified-private-release-assets.zip';
+const archiveLock={bytes:21957045,sha256:'fbffe8c45a0e7d797dc646ae465ae2aa338f82f3f096aa13e918ef6f0d44cf95'};
+async function downloadArchive(url) {
+  const response=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(120000),
+    headers:{Authorization:'Bearer '+blobToken},cache:'no-store'});
+  if(!response.ok) throw Error('Release archive HTTP '+response.status+'; upload '+archiveName+' to the linked private Blob store');
+  const reader=response.body.getReader();let length=0;const chunks=[];
+  try {
+    for(;;){
+      const {done,value}=await reader.read();if(done)break;
+      length+=value.byteLength;
+      if(length>archiveLock.bytes) throw Error('Release archive exceeds locked size');
+      chunks.push(Buffer.from(value));
+    }
+  }finally{await reader.cancel().catch(()=>{});}
+  return Buffer.concat(chunks);
+}
+async function readArchive() {
+  const local=process.env.PAPERWARS_PACK_ARCHIVE;
+  let bytes;
+  if(local) bytes=await readFile(local);
+  else {
+    if(!blobToken||customOrigin||process.env.PAPERWARS_PACK_DIR) return null;
+    const url=new URL(process.env.PAPERWARS_PACK_ARCHIVE_URL||archiveName,new URL('/',privateOrigin));
+    if(url.origin!==privateOrigin.origin||url.username||url.password||url.search||url.hash)
+      throw Error('Release archive URL must belong to the linked private Blob store');
+    bytes=await downloadArchive(url);
+  }
+  if(bytes.length!==archiveLock.bytes||createHash('sha256').update(bytes).digest('hex')!==archiveLock.sha256)
+    throw Error('Release archive size/SHA-256 mismatch');
+  const tmp=await mkdtemp(join(tmpdir(),'paperwars-release-'));
+  try{
+    const file=join(tmp,'release.zip');
+    await writeFile(file,bytes,{mode:0o600});
+    const result=[];
+    for(const name of required){
+      // Extract only known filenames from the verified archive, without writing archive paths to disk.
+      const data=execFileSync('unzip',['-p',file,name],{maxBuffer:manifest.files[name].bytes+65536});
+      verify(name,data);
+      console.log('Verified archive member '+name+' ('+data.length+' bytes)');
+      result.push([name,data]);
+    }
+    return result;
+  }finally{await rm(tmp,{recursive:true,force:true});}
+}
+
 // Do not publish partial output or allow an older asset from a cached dist directory.
 await rm('dist',{recursive:true,force:true});
-const verified=[];
-for(const name of required) verified.push([name,await getPack(name)]);
+const archived=await readArchive();
+const verified=archived||[];
+if(!archived) for(const name of required) verified.push([name,await getPack(name)]);
 await mkdir('dist',{recursive:true});
 await writeFile('dist/index.html',html);
 for(const [name,bytes] of verified) await writeFile(join('dist',name),bytes);
