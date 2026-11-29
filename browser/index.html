@@ -1201,19 +1201,19 @@ body:not(.in-game):not(.lab-open) #homeMenu{width:min(1024px,calc(100vw - 16px),
    Use the original shop frame and rendered native glyphs instead of a CSS button face. */
 #shopGrid .catalog46>button.detailNative108{
  display:block;position:relative;box-sizing:border-box;align-self:center;
- width:min(100%,132px);min-width:0;height:clamp(44px,7cqh,64px);min-height:44px;
+ width:min(100%,110px);min-width:0;height:auto;aspect-ratio:190/118;min-height:44px;
  margin:4px auto;padding:4px 9px;color:#31271a;background:transparent!important;
  border:0!important;border-radius:0;box-shadow:none!important;text-shadow:none;
- font:700 13px/1.1 inherit;cursor:pointer;white-space:normal;
+ font-family:inherit;font-size:13px;font-weight:700;line-height:1.1;cursor:pointer;white-space:normal;
 }
-#shopGrid .catalog46>button.detailNative108.hasNativeFrame108{background-image:var(--details-frame108)!important;background-repeat:no-repeat!important;background-position:center!important;background-size:100% 100%!important}
+#shopGrid .catalog46>button.detailNative108.hasNativeFrame108{background-image:var(--details-frame108)!important;background-repeat:no-repeat!important;background-position:center!important;background-size:contain!important}
 #shopGrid .catalog46>button.detailNative108.originalLabel48{
  color:transparent!important;background-image:var(--label48)!important;
- background-size:auto min(20px,60%)!important;background-position:center!important;background-repeat:no-repeat!important;
+ background-size:min(78%,calc(20px * var(--ratio48))) auto!important;background-position:center!important;background-repeat:no-repeat!important;
 }
 #shopGrid .catalog46>button.detailNative108.originalLabel48.hasNativeFrame108{
  background-image:var(--label48),var(--details-frame108)!important;
- background-size:min(78%,calc(20px * var(--ratio48))) auto,100% 100%!important;
+ background-size:min(78%,calc(20px * var(--ratio48))) auto,contain!important;
  background-position:center,center!important;background-repeat:no-repeat,no-repeat!important;
 }
 #shopGrid .catalog46>button.detailNative108:hover{filter:brightness(.92)}
