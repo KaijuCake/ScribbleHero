@@ -2757,6 +2757,10 @@ body:not(.in-game):not(.lab-open) #homeMenu:has(#menuHome:not([hidden]).cinemati
  #menuShopView #shopGrid .catalogRef110{width:100%;flex:0 0 auto;min-height:220px;aspect-ratio:auto;padding:17px 16px;gap:7px 10px;grid-template-columns:minmax(0,1fr) minmax(82px,30%)}
  #menuShopView #shopGrid .catalogArt132 .catalogIcon110{max-width:min(88%,156px);max-height:min(90%,92px)}
 }
+
+/* Keep the title inside the paper frame; reserve the offset in grid flow. */
+#menuShopView #shopGrid .catalogRef110 h3,#menuShopView #shopGrid .catalogRef110 h3.originalLabel48{margin-top:clamp(7px,2.2cqw,12px);align-self:start}
+@media(orientation:landscape) and (max-height:440px){#menuShopView #shopGrid .catalogRef110 h3,#menuShopView #shopGrid .catalogRef110 h3.originalLabel48{margin-top:7px}}
 </style>
 <style id="settingsIcons141">
 #settingsPaper .settingRow :is(#settingsMusic,#menuSound,#menuTouch){box-sizing:border-box;width:clamp(54px,12cqw,88px);flex:0 0 clamp(54px,12cqw,88px);height:clamp(36px,9cqh,54px);min-width:0;min-height:36px;max-width:100%;margin:0}
