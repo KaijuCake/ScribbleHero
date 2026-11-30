@@ -98,6 +98,47 @@ if (origin && (origin.protocol !== 'https:' || origin.username ||
   throw Error('PAPERWARS_PACK_ORIGIN must be an authorized immutable HTTPS directory, ending in /, not a game deployment');
 }
 const html = await readFile('browser/index.html','utf8');
+
+// Layout regression gate: menu views may alter internal content, never the window.
+// Keep the 4:3 landscape dimensions and portrait dimensions approved by the user.
+function verifyMenuWindow(html) {
+  const shell='body:not(.in-game):not(.lab-open) #homeMenu';
+  const dimensions=/^(?:(?:min-|max-)?(?:width|height)|aspect-ratio)$/;
+  const locked=[];
+  for (const st of html.matchAll(/<style\b([^>]*)>([\s\S]*?)<\/style>/gi)) {
+    const css=st[2].replace(/\/\*[\s\S]*?\*\//g,'');
+    for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const selector=m[1].trim();
+      // Strip balanced :has/:not/:is arguments before checking the final
+      // compound selector. Descendant layout (e.g. #homeMenu #shopGrid) is free.
+      const plain=selector.replace(/\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g,'');
+      const targetsShell=plain.split(',').some(s=>/#homeMenu(?:[.#:][\w-]+)*\s*$/.test(s.trim()));
+      if (!targetsShell) continue;
+      const declarations=Object.fromEntries(m[2].split(';').map(d=>{const i=d.indexOf(':');return [d.slice(0,i).trim(),d.slice(i+1).trim()]}).filter(([k])=>dimensions.test(k)));
+      const keys=Object.keys(declarations);
+      if (!keys.length) continue;
+      if (st[1].includes('id="menuWindowLock142"')&&selector===shell) {
+        locked.push(declarations);
+      } else if (keys.length===1&&keys[0]==='min-height'&&
+        (selector==='#homeMenu'||selector==='#homeMenu:has(#menuEquipment:not([hidden]))')) {
+        // Legacy lab-only/default minima; the shared normal-menu rule wins.
+        continue;
+      } else {
+        throw Error('Menu window size override outside shared contract: '+selector);
+      }
+    }
+  }
+  const expected=[
+    {width:'min(1024px,100%,calc(var(--menu-available-height)*4/3))',height:'auto','aspect-ratio':'4/3','min-width':'0','max-width':'100%','min-height':'0','max-height':'var(--menu-available-height)'},
+    {width:'min(100%,520px)',height:'min(var(--menu-available-height),740px)','aspect-ratio':'auto','max-height':'var(--menu-available-height)'}
+  ];
+  const same=(a,b)=>Object.keys(a).length===Object.keys(b).length&&Object.entries(b).every(([k,v])=>a[k]?.replace(/\s+/g,'')===v);
+  if (locked.length!==2||!locked.every((r,i)=>same(r,expected[i]))) throw Error('Shared menu window contract changed; preserve approved sizing');
+  if (!html.includes('--menu-available-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)))')) throw Error('Shared menu safe-area contract changed');
+}
+verifyMenuWindow(html);
+console.log('Menu window contract verified (4:3 landscape, fixed shared portrait shell)');
+
 if (!html.includes("const PACK_VERSION='"+manifest.engine+"'")) {
   throw Error('Engine and release lock version mismatch');
 }
