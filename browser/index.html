@@ -1299,7 +1299,7 @@ function previewCombat123(key,stage){
   if(!rewind){ticks=0;history125=[];}g={hero:{x:scenario&&key!=='missile'?480:side?450:180,y:270,hp:100},weapon:slot,weaponTiers55:{[weaponKey71(slot)]:Math.max(1,stage)},elapsed:0,shots:0,lastShot:-Infinity,lastBazookaShot114:-Infinity,heroAnimTicks70:0,walkTicks119:0,moving:false,clocks81:{},chains81:[],bullets:[],effects:[],enemies:[],fieldBoosts115:{},boostTiers116:boost?{[key]:stage}:{},utility77:{},sideShots75:[],hostile:[],bazookaTimer:0,previewRockets126:key==='bazooka'?BERZOOKA_PACK65:0,powerZones69:[],loot:[],coins:0,hearts:3,bombs78:0,chance78:0,explosions:0,hitTimer:0,activated124:false,blocked124:0,
    effect(e){this.effects.push(e);},damageEnemy(e,n){e.hp=Math.max(0,e.hp-n);if(!e.hp)e.respawn123=this.elapsed+.65;},fireBeam:Arena.prototype.fireBeam,fireLightning:Arena.prototype.fireLightning,tombContact:Arena.prototype.tombContact,hurt:Arena.prototype.hurt,settleTombCoins:Arena.prototype.settleTombCoins};
   const coords=scenario&&key!=='missile'?(key==='Coin Magnet'?[]:key==='marker'?[[320,210],[640,270],[690,330]]:key==='hole'?[[370,240],[580,295],[480,390]]:key==='Bomb'?[[570,270],[480,365],[365,270],[710,270]]:[[240,270],[720,270],[480,105],[480,435]]):side?(key==='burner'?[[300,282],[240,282],[210,282]]:key==='felina'?[[416,110],[416,450]]:[[650,282],[750,282],[850,282]]):key==='bow'?[[396,486],[396,54],[54,396],[54,144]]:key==='turret'?[[90,270],[758,270],[870,270]]:[[758,270],[815,166],[830,376],[690,120],[685,420]];
-  g.enemies=coords.map(([x,y],i)=>{const family='s'+(1+i%3),native82=nativeEnemy82(0,family);return {x,y,hp:tomb&&key==='flame'?4:12,style:0,family,native82,respawn123:0,startX124:x,startY124:y,phase136:i*2};});
+  g.enemies=coords.map(([x,y],i)=>{const family='s'+(1+i%3),native82=nativeEnemy82(0,family);return {x,y,hp:native82?.hp||1,style:0,family,native82,respawn123:0,startX124:x,startY124:y,phase136:i*2};});
   if(key==='Coin Magnet')g.loot=Array.from({length:8},(_,i)=>{const a=i*Math.PI/4,r=i%2?245:145;return {kind:'coin',x:g.hero.x+Math.cos(a)*r,y:clamp(g.hero.y+Math.sin(a)*r*.65,46,494),born114:0};});
   if(boost)g.loot.push({kind:boost,x:g.hero.x,y:g.hero.y,born114:0});
   if(side)g.side75={key,tier:Math.max(1,stage),left:sideDuration79(stage),cooldown:0,shots:0,absorbed:0,last:-Infinity};
@@ -1313,7 +1313,7 @@ function previewCombat123(key,stage){
   if(ghost&&ticks===rewindAt125+1)reset(true);
   g.elapsed=(ghost&&ticks>rewindAt125?ticks-rewindAt125:ticks)*DT;g.heroAnimTicks70=Math.round(g.elapsed/DT);g.effects=g.effects.filter(e=>(e.ttl-=DT)>0);
   if(ghost){const replay=ticks>rewindAt125,oldX=g.hero.x,oldY=g.hero.y;const targetY=270+(replay?-1:1)*Math.sin(Math.PI*Math.min(1,g.elapsed/GHOST_SECONDS))*145;heroMove83(g,.45,clamp((targetY-g.hero.y)/10,-1,1));advanceWalk119(g,Math.hypot(g.hero.x-oldX,g.hero.y-oldY));}
-  for(const e of g.enemies)if(!scenario&&e.hp===0&&g.elapsed>=e.respawn123){e.hp=12;e.x=e.startX124;e.y=e.startY124;}
+  for(const e of g.enemies)if(!scenario&&e.hp===0&&g.elapsed>=e.respawn123){e.hp=e.native82?.hp||1;e.x=e.startX124;e.y=e.startY124;}
   if(!scenario){for(const e of g.enemies){if(e.hp<=0)continue;const dx=g.hero.x-e.x,dy=g.hero.y-e.y,n=Math.hypot(dx,dy),stop=side?110:95;if(n>stop){const m=Math.min(n-stop,42*DT);e.x+=dx/n*m;e.y+=dy/n*m;}}}
   if(scenario){
    g.hitTimer=Math.max(0,g.hitTimer-DT);
@@ -1418,7 +1418,7 @@ function attachNativePreview109(card,key,stage,name){
   if(paper?.complete&&paper.naturalWidth){const scale=Math.max(320/paper.naturalWidth,156/paper.naturalHeight);const w=paper.naturalWidth*scale,h=paper.naturalHeight*scale;d.drawImage(paper,(320-w)/2,(156-h)/2,w,h);}
   if(combat){
    const g=combat.at(t),X=x=>x/3,Y=y=>(y-36)/3;
-   for(const e of g.enemies)if(e.hp>0){const asset=familyFrame74(e,g,e.phase136||0)||frame(v?.families74?.s1||v?.enemy,g.elapsed),type=visual101?.types?.[e.native82?.id],rect=asset&&atlasRect101(asset,type?.[0]||1),flip=g.hero.x<e.x;d.save();d.translate(X(e.x+(type?.[1]||0)),Y(e.y+(type?.[2]||0)));d.scale(flip?-1:1,1);if(asset&&rect)d.drawImage(asset,...rect.map(n=>n/3));else if(asset)im(asset,0,0,27,31);else{d.fillStyle='#7b9958';d.beginPath();d.arc(0,0,7,0,Math.PI*2);d.fill();}d.restore();if(e.tombBurn>0)im(frame(v?.effects74?.flame,g.elapsed),X(e.x),Y(e.y),24,30);}
+   for(const e of g.enemies)if(e.hp>0){const asset=familyFrame74(e,g,e.phase136||0)||frame(v?.families74?.s1||v?.enemy,g.elapsed),type=visual101?.types?.[e.native82?.id],rect=asset&&atlasRect101(asset,type?.[0]||1),flip=g.hero.x<e.x;d.save();d.translate(X(e.x+(type?.[1]||0)),Y(e.y+(type?.[2]||0)));d.scale((flip?-1:1)*(type?.[3]||1),1);if(asset&&rect)d.drawImage(asset,...rect.map(n=>n/3));else if(asset)im(asset,0,0,27,31);else{d.fillStyle='#7b9958';d.beginPath();d.arc(0,0,7,0,Math.PI*2);d.fill();}d.restore();if(e.tombBurn>0)im(frame(v?.effects74?.flame,g.elapsed),X(e.x),Y(e.y),24,30);}
    if(g.tomb){const t=g.tomb;d.save();d.strokeStyle='#8b7352';d.setLineDash([3,3]);d.beginPath();d.arc(X(t.x),Y(t.y),t.radius/3,0,Math.PI*2);d.stroke();d.restore();im(frame(v?.effects74?.[t.key],g.elapsed,12)||v?.equipmentUI?.[t.key+'Preview']||item,X(t.x),Y(t.y),45,45);}
    else if(g.hero.hp>0&&v?.rig?.head){d.save();d.scale(1/3,1/3);d.translate(0,-36);drawHeroRig(v.rig,g,{x:758,y:270},false,d);d.restore();}
    else if(g.hero.hp>0)im(v?.hero,X(g.hero.x),Y(g.hero.y),40,46,0,true);
@@ -1706,7 +1706,7 @@ function paintTitleWaiting120(){
   const image=image50('titleGray');image.className='titleWaitArt120';state.wait.replaceChildren(image);state.waitArt=art50.titleGray;
  }
 }
-function installTitleHome136(){const groups=visual101?.animations?.title_anim,bank=visuals?.layerFrames101;if(!groups?.[0]?.layers||!bank?.[3980]?.naturalWidth||!bank?.[3978]?.naturalWidth)return false;if(!titleHome136){titleHome136=sceneCanvas103('titleHome136');titleMenu120.prepend(titleHome136);}drawTitle129(titleHome136,groups,Math.min(groups[0].duration-1,146),bank);titleMenu120.classList.add('cinematicHome136');return true;}
+function installTitleHome136(){if(artDisabled()){titleHome136?.remove();titleHome136=null;titleMenu120.classList.remove('cinematicHome136');return false;}const groups=visual101?.animations?.title_anim,bank=visuals?.layerFrames101;if(!groups?.[0]?.layers||!bank?.[3980]?.naturalWidth||!bank?.[3978]?.naturalWidth)return false;if(!titleHome136){titleHome136=sceneCanvas103('titleHome136');titleMenu120.prepend(titleHome136);}drawTitle129(titleHome136,groups,Math.min(groups[0].duration-1,146),bank);titleMenu120.classList.add('cinematicHome136');return true;}
 function finishTitle120(animate=false){
  titlePlayed120=true;const state=titleIntro120;titleIntro120=null;cancelAnimationFrame(titleRAF103);titleRAF103=0;
  if(state){clearTimeout(state.timeout);if(titleCanvas103&&!titleHome136){titleHome136=titleCanvas103;titleHome136.className='titleHome136';titleMenu120.prepend(titleHome136);}installTitleHome136();state.overlay.remove();}else if(menuView==='home')installTitleHome136();
@@ -2625,11 +2625,11 @@ body:not(.in-game):not(.lab-open) #homeMenu:has(#menuHome:not([hidden]).cinemati
 #homeMenu #menuHome.cinematicHome136 .menuActions{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;gap:0;pointer-events:none}
 #homeMenu #menuHome.cinematicHome136 .menuActions button{position:absolute;display:grid;place-items:center;pointer-events:auto;margin:0;padding:0;min-height:0;min-width:0;max-width:none;line-height:1}
 #homeMenu #menuHome.cinematicHome136 .menuActions button img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}
-#homeMenu #menuHome.cinematicHome136 .menuActions #menuStory{left:50%;top:44%;width:27%;height:16%;transform:translateX(-50%)}
-#homeMenu #menuHome.cinematicHome136 .menuActions #menuSurvival{left:50%;top:61%;width:25%;height:14%;transform:translateX(-50%)}
+#homeMenu #menuHome.cinematicHome136 .menuActions #menuStory{left:50%;top:51%;width:27%;height:13%;transform:translateX(-50%)}
+#homeMenu #menuHome.cinematicHome136 .menuActions #menuSurvival{left:50%;top:65%;width:25%;height:13%;transform:translateX(-50%)}
 #homeMenu #menuHome.cinematicHome136 .menuActions #menuSettings{left:auto;right:2%;top:auto;bottom:2%;width:10%;height:11%}
 #homeMenu #menuHome.cinematicHome136 .menuActions #survivalRecords51{left:2%;top:2%;right:auto;bottom:auto;width:10%;height:11%}
-#homeMenu #menuHome.cinematicHome136 .menuActions #menuShop{left:50%;top:76%;width:17%;height:10%;transform:translateX(-50%)}
+#homeMenu #menuHome.cinematicHome136 .menuActions #menuShop{left:50%;top:79%;width:17%;height:10%;transform:translateX(-50%)}
 #homeMenu #menuHome.cinematicHome136 .menuActions #openChance78{left:2%;bottom:2%;width:13%;height:10%}
 #homeMenu #menuHome.cinematicHome136 .menuActions button:focus-visible{outline:2px dotted #4b6338;outline-offset:2px}
 #titleIntro120{padding:8px!important;display:grid;place-items:center}
