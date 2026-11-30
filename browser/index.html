@@ -1385,7 +1385,19 @@ async function load49(){try{const r=await artFetch100('chapter-ui-v100.json',{ca
 (function(){
 let art50=null,entry=null,timer=0;const title=document.createElement('div');title.id='title50';title.hidden=true;title.setAttribute('role','img');title.setAttribute('aria-label','Scribble Hero');$('menuLogo').before(title);const overlay=document.createElement('div');overlay.id='start50';overlay.hidden=true;overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Match introduction');const ink=document.createElement('div');ink.className='entryInk50';const page=document.createElement('span');page.className='entryPage50';const tool=document.createElement('img');tool.className='entryTool50';tool.alt='';const skip=document.createElement('button');skip.type='button';skip.textContent='Skip';overlay.append(ink,page,tool,skip);$('screen').append(overlay);const status=document.createElement('p');status.id='startStatus50';status.textContent='Entry artwork loading…';$('settingsAdvanced').prepend(status);
 function image50(key,cls=''){const im=document.createElement('img');im.src=art50[key].src;im.alt='';im.className=cls;return im;}
-function title50(){if(!art50)return;cancelAnimationFrame(titleRAF103);$('menuHome').classList.remove('titleWaiting103');if(title.hidden||!title.querySelector('.titleColor50')){title.replaceChildren(image50('titleGray','titleGray50'),image50('titleColor','titleColor50'),image50('pencil','titlePencil50'));}title.style.setProperty('--title50-ratio',art50.titleColor.width+'/'+art50.titleColor.height);title.hidden=false;$('homeMenu').classList.add('titleReady50');for(const [id,im,key] of [['menuStory','menuStoryArt','storyButton'],['menuSurvival','menuSurvivalArt','survivalButton'],['menuSettings','menuSettingsArt','settingsButton']]){const el=$(im);el.src=art50[key].src;el.hidden=false;$(id).classList.add('hasArt');}}
+function title50(){
+ // Decode and install the final menu artwork independently of the opening.
+ // Neither the smaller artwork pack nor a refresh may restart the timeline.
+ if(art50){
+  if(title._art120!==art50){title.replaceChildren(image50('titleColor','titleFinal120'));title._art120=art50;}
+  title.style.setProperty('--title50-ratio',art50.titleColor.width+'/'+art50.titleColor.height);title.hidden=false;$('homeMenu').classList.add('titleReady50');
+  for(const [id,im,key] of [['menuStory','menuStoryArt','storyButton'],['menuSurvival','menuSurvivalArt','survivalButton'],['menuSettings','menuSettingsArt','settingsButton']]){
+   const el=$(im);if(el.getAttribute('src')!==art50[key].src)el.src=art50[key].src;el.hidden=false;$(id).classList.add('hasArt');
+  }
+ }
+ if(titleIntro120?.phase==='waiting')paintTitleWaiting120();
+ if(document.body.classList.contains('engine-ready')&&menuView==='home')startTitle103();
+}
 const SCENE_CLOCK103={title:{rate:.4,end:221,loop:165,buttons:134},intro:{rate:.5,end:88,skip:10},success:{rate:.25,start:0,end:112},failure:{rate:.25,start:114,end:210}};
 function titleFrame103(ticks){const t=ticks*SCENE_CLOCK103.title.rate;return t<221?t:165+(t-221)%56;}
 function sceneCanvas103(cls){const node=document.createElement('canvas');node.className=cls;node.width=1024;node.height=768;node.setAttribute('aria-hidden','true');return node;}
@@ -1420,7 +1432,69 @@ function drawPageStart106(node,frame){
 }
 
 let titleCanvas103=null,titleEpoch103=0,titleRAF103=0,introRAF103=0,introCanvas103=null;
-function startTitle103(){if(titleCanvas103?.isConnected)return;cancelAnimationFrame(titleRAF103);titleCanvas103=sceneCanvas103('titleNative103');title.replaceChildren(titleCanvas103);title.style.setProperty('--title50-ratio','4/3');titleEpoch103=performance.now();const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;const play=now=>{if(!titleCanvas103?.isConnected)return;const f=reduced?165:titleFrame103((now-titleEpoch103)*.06);title.dataset.frame103=f.toFixed(2);$('menuHome').classList.toggle('titleWaiting103',!reduced&&(now-titleEpoch103)*.024<=134);if(menuView==='home')drawScene103(titleCanvas103,'title_anim',f,new Set([1,2,3,4,5,6]));if(!reduced)titleRAF103=requestAnimationFrame(play);};play(titleEpoch103);}
+let titleIntro120=null,titlePlayed120=false;
+const titleMenu120=$('menuHome'),titleHero120=titleMenu120.querySelector('.menuHero'),titleOmit120=new Set([1,2,3,4,5,6]);
+function paintTitleWaiting120(){
+ const state=titleIntro120;if(!state||state.phase!=='waiting')return;
+ if(art50?.titleGray&&state.waitArt!==art50.titleGray){
+  const image=image50('titleGray');image.className='titleWaitArt120';state.wait.replaceChildren(image);state.waitArt=art50.titleGray;
+ }
+}
+function finishTitle120(animate=false){
+ titlePlayed120=true;const state=titleIntro120;titleIntro120=null;cancelAnimationFrame(titleRAF103);titleRAF103=0;
+ if(state){clearTimeout(state.timeout);state.overlay.remove();}
+ titleCanvas103=null;titleHero120.inert=false;titleMenu120.classList.remove('titleOpening120','titleWaiting103');
+ if(animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&menuView==='home'){
+  titleHero120.classList.remove('titleArrive120');void titleHero120.offsetWidth;titleHero120.classList.add('titleArrive120');
+ }else titleHero120.classList.remove('titleArrive120');
+}
+function startTitle103(){
+ if(titlePlayed120||menuView!=='home'||titleMenu120.hidden||!document.body.classList.contains('engine-ready'))return;
+ if(document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches){finishTitle120(false);return;}
+ let state=titleIntro120;
+ if(!state){
+  const opening=document.createElement('div');opening.id='titleIntro120';opening.setAttribute('role','region');opening.setAttribute('aria-label','Opening animation');
+  const viewport=document.createElement('div');viewport.className='titleViewport120';
+  const wait=document.createElement('div');wait.className='titleWait120';wait.textContent='Scribble Hero';viewport.append(wait);
+  const skip=document.createElement('button');skip.type='button';skip.className='titleSkip120';skip.textContent='Skip';skip.setAttribute('aria-label','Skip opening animation');
+  opening.append(viewport,skip);titleMenu120.append(opening);titleHero120.inert=true;titleMenu120.classList.add('titleOpening120');
+  state={overlay:opening,viewport,wait,skip,phase:'waiting',timeout:0};titleIntro120=state;
+  skip.onclick=()=>{finishTitle120(false);$('menuStory').focus({preventScroll:true});};
+  opening.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();skip.click();}});
+  // Bound the loading gate. A slow/missing pack never leaves the menu blank.
+  state.timeout=setTimeout(()=>{if(titleIntro120===state&&state.phase==='waiting')finishTitle120(false);},3500);
+  paintTitleWaiting120();
+ }
+ if(state.phase!=='waiting')return;
+ const groups=visual101?.animations?.title_anim,bank=visuals?.layerFrames101;
+ if(!groups?.[0]?.layers||!bank)return;
+ // Only start after every referenced native frame has been decoded.
+ const ids=new Set();for(const group of groups)for(const layer of group.layers)for(const key of layer)if(key[5]>=0)ids.add(key[5]);
+ if([...ids].some(id=>!bank[id]?.complete||!bank[id]?.naturalWidth))return;
+ clearTimeout(state.timeout);state.phase='playing';
+ const canvas=sceneCanvas103('titleNative103 titleScene120');titleCanvas103=canvas;
+ // The recovered title coordinates use 2048 x 1536; its 4:3 canvas is
+ // contained in the notebook viewport, not the smaller final logo slot.
+ drawScene103(canvas,'title_anim',0,titleOmit120);state.viewport.replaceChildren(canvas);
+ titleEpoch103=performance.now();
+ const end=Math.min(groups[0].duration-1,SCENE_CLOCK103.title.buttons);
+ let last=-1;
+ function play(now){
+  if(titleIntro120!==state)return;
+  if(menuView!=='home'||titleMenu120.hidden||document.hidden){finishTitle120(false);return;}
+  const frame=Math.min(end,(now-titleEpoch103)*SCENE_CLOCK103.title.rate*.06);
+  const integer=Math.floor(frame);
+  if(integer!==last){last=integer;canvas.dataset.frame103=String(integer);drawScene103(canvas,'title_anim',integer,titleOmit120);}
+  if(frame>=end){finishTitle120(true);return;}
+  titleRAF103=requestAnimationFrame(play);
+ }
+ titleRAF103=requestAnimationFrame(play);
+}
+const titleBootObserver120=new MutationObserver(()=>{if(document.body.classList.contains('engine-ready')){titleBootObserver120.disconnect();title50();}});
+titleBootObserver120.observe(document.body,{attributes:true,attributeFilter:['class']});
+if(document.body.classList.contains('engine-ready'))requestAnimationFrame(title50);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&titleIntro120)finishTitle120(false);});
+
 function stopIntro103(){cancelAnimationFrame(introRAF103);stopCinematic104();introCanvas103?.remove();introCanvas103=null;overlay.classList.remove('nativeIntro103');skip.hidden=false;}
 function startIntro103(){introCanvas103=sceneCanvas103('introNative103');overlay.prepend(introCanvas103);overlay.classList.add('nativeIntro103');skip.hidden=true;const started=performance.now();const play=now=>{if(!entry||!introCanvas103)return;const f=(now-started)*.03;overlay.dataset.frame103=f.toFixed(2);if(f>=88){clear50(true);return;}drawPageStart106(introCanvas103,f);skip.hidden=f<=10;overlay.classList.toggle('introTextReady103',f>10);introRAF103=requestAnimationFrame(play);};play(started);}
 // Private cinematic images are decoded on demand and never added to the core artwork bank.
@@ -1435,7 +1509,7 @@ window.addEventListener('paperwars:artwork-ready',title50);
 const pause50=setPaused;setPaused=function(v){if(entry&&!v)return;return pause50(v);};
 function clear50(resume){if(!entry)return;stopIntro103();const same=entry.arena===arena;entry=null;clearTimeout(timer);overlay.hidden=true;document.body.classList.remove('entry50');if(resume&&same&&document.body.classList.contains('in-game')&&!document.hidden){pause50(false);c.focus();}}
 function begin50(){if(!art50||!document.body.classList.contains('in-game')||finished()||stress)return;clear50(false);const id=arena.campaign?.plan.progressId,n=Number(id?.slice(0,-1));if(id&&(!Number.isInteger(n)||n<1||n>11))return;entry={arena};pause50(true);document.body.classList.add('entry50');ink.replaceChildren();ink.classList.toggle('chapterStamp106',!!id&&n>=1&&n<=10);if(!id){ink.append(image50('survival'));page.textContent='Survival';}else if(n===11){ink.append(image50('bonus'));page.textContent='Page '+id.slice(-1);}else{ink.append(image50('chapter','chapter50'),image50('number'+n,'number50'));page.textContent='Page '+id.slice(-1);}tool.src=art50.stamp.src;overlay.hidden=false;overlay.setAttribute('aria-label',id?'Chapter '+n+', '+page.textContent:'Survival mode');skip.focus();if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&startCinematic104(id))return;startStamp104();}
-function skipEntry104(){if(skip.hidden)return;if(cinematic104){finishCinematic104(true);return;}clear50(true);}skip.onclick=skipEntry104;overlay.addEventListener('pointerdown',e=>{if(e.target!==skip&&!skip.hidden)skipEntry104();});window.addEventListener('keydown',e=>{if(entry){if(e.code==='Escape'||e.code==='Space'||e.code==='Enter'){e.preventDefault();if(!skip.hidden)skipEntry104();}e.stopImmediatePropagation();}},true);window.addEventListener('blur',()=>clear50(false));document.addEventListener('visibilitychange',()=>{if(document.hidden)clear50(false);});const view50=setMenuView;setMenuView=function(v){clear50(false);view50(v);if(v==='home')title50();};
+function skipEntry104(){if(skip.hidden)return;if(cinematic104){finishCinematic104(true);return;}clear50(true);}skip.onclick=skipEntry104;overlay.addEventListener('pointerdown',e=>{if(e.target!==skip&&!skip.hidden)skipEntry104();});window.addEventListener('keydown',e=>{if(entry){if(e.code==='Escape'||e.code==='Space'||e.code==='Enter'){e.preventDefault();if(!skip.hidden)skipEntry104();}e.stopImmediatePropagation();}},true);window.addEventListener('blur',()=>clear50(false));document.addEventListener('visibilitychange',()=>{if(document.hidden)clear50(false);});const view50=setMenuView;setMenuView=function(v){clear50(false);if(v!=='home')finishTitle120(false);view50(v);if(v==='home')title50();};
 for(const id of ['equipStart','menuSurvival']){const b=$(id),old=b.onclick;if(typeof old==='function')b.onclick=function(e){const value=old.call(this,e);if(value&&typeof value.then==='function')value.then(begin50);else begin50();return value;};}
 async function load50(){try{const r=await artFetch100('start-ui-v51.json',{cache:'no-cache'});if(!r.ok)throw Error('HTTP');const raw=await r.text();if(raw.length>512*1024)throw Error('size');const data=JSON.parse(raw),keys=['chapter','stamp','pencil','titleGray','titleColor','survival','bonus','storyButton','survivalButton','settingsButton','results','trophy',...Array.from({length:10},(_,i)=>'number'+(i+1))];const loaded={};await Promise.all(keys.map(async key=>{const src=data[key]?.join('');if(!/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(src))throw Error('format');const im=new Image();await new Promise((ok,bad)=>{im.onload=ok;im.onerror=bad;im.src=src;});if(!im.width||!im.height||im.width>480||im.height>300)throw Error('dimensions');loaded[key]=im;}));art50=loaded;survivalArt51=loaded;title50();const trophy=$('survivalRecords51')?.querySelector('img');if(trophy){trophy.src=loaded.trophy.src;trophy.hidden=false;}if(arena.survival51&&resultShown)refreshMatchArt();status.textContent=keys.length+' original title and entry images ready';}catch{status.textContent='Title/entry artwork unavailable · fallback active';}}void load50();
 })();
@@ -1874,6 +1948,23 @@ body.in-game:not(.lab-open).survival51 #playbar{display:none!important}
  body.in-game.touch-enabled.drag-controls.play-view #matchStage #hudWeapons63{max-width:96%}
  body.in-game.touch-enabled.drag-controls.play-view #matchStage:has(#hudWeapons63:not([hidden]) button:nth-child(7)){--tray119:112px}
 }
+</style>
+<style id="titleOpening120">
+/* The native opening is separate from the final responsive title/logo box. */
+#homeMenu #menuHome #title50,#homeMenu #menuHome #title50:has(.titleNative103){aspect-ratio:var(--title50-ratio,348/215);overflow:visible}
+#homeMenu #menuHome #title50 .titleFinal120{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:none!important;clip-path:none!important;transform:none!important}
+#homeMenu #menuHome.titleOpening120 .menuHero{visibility:hidden;pointer-events:none}
+#homeMenu #menuHome #titleIntro120{position:absolute;inset:0;z-index:5;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:stretch;align-items:center;gap:4px;min-height:0;overflow:hidden;isolation:isolate}
+#homeMenu #titleIntro120 .titleViewport120{position:relative;min-width:0;min-height:0;width:100%;height:100%;display:grid;place-items:center;overflow:hidden}
+#homeMenu #titleIntro120 .titleScene120{display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:none;max-height:none;object-fit:contain;object-position:center;pointer-events:none}
+#homeMenu #titleIntro120 .titleWait120{display:grid;place-items:center;width:100%;height:100%;font:900 clamp(20px,5cqw,48px)/1.1 system-ui;color:#346f32;text-align:center}
+#homeMenu #titleIntro120 .titleWaitArt120{display:block;width:min(74%,348px);max-width:100%;max-height:85%;height:auto;object-fit:contain;animation:none}
+#homeMenu #titleIntro120 .titleSkip120{justify-self:end;position:relative;min-width:72px;min-height:38px;max-width:100%;padding:5px 14px;border:1px solid #695c47;border-radius:3px;background:#f2e5bc;color:#3a3026;font-weight:bold;line-height:1.2;box-shadow:none;touch-action:manipulation}
+#homeMenu #titleIntro120 .titleSkip120:focus-visible{outline:2px dashed #51442f;outline-offset:2px}
+#homeMenu #menuHome .titleArrive120{animation:titleArrive120 .20s ease-out both}
+@keyframes titleArrive120{from{opacity:.25}to{opacity:1}}
+@media(orientation:portrait){#homeMenu #titleIntro120{grid-template-rows:minmax(0,1fr) auto;gap:10px}#homeMenu #titleIntro120 .titleSkip120{min-height:44px;justify-self:center}}
+@media(prefers-reduced-motion:reduce){#homeMenu #menuHome .titleArrive120{animation:none}}
 </style>
 </body></html>
 
