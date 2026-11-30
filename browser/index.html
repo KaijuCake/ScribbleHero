@@ -408,7 +408,7 @@ function stepSide75(g,fire){const s=g.side75;if(!s||!(s.left>0)||g.tomb||g.hero.
  if(s.key==='zombert'){const near=g.hostile.filter(b=>Math.hypot(b.x-g.hero.x,b.y-g.hero.y)<45+15*t).sort((a,b)=>Math.hypot(a.x-g.hero.x,a.y-g.hero.y)-Math.hypot(b.x-g.hero.x,b.y-g.hero.y)).slice(0,t);if(!near.length)return;g.hostile=g.hostile.filter(b=>!near.includes(b));s.absorbed+=near.length;s.last=g.elapsed;}
  else{const dirs=s.key==='felina'?[[0,-1],[0,1]]:s.key==='burner'?[[-p.dir,0]]:[[p.dir,0]];for(const [dx,dy] of dirs){if(g.sideShots75.length>=32)break;g.sideShots75.push({key:s.key,x:p.x,y:p.y,vx:dx*(s.key==='burner'?230:400),vy:dy*400,ttl:s.key==='burner'?.5:1.2,damage:1+.5*(t-1),hit:[],pierce:s.key==='cybark'?t+1:1});s.shots++;}s.last=g.elapsed;}
  s.cooldown=rule.interval*(1-.12*(t-1));}
-function advanceSideShots75(g){g.sideShots75=g.sideShots75.filter(b=>{const nx=b.x+b.vx*DT,ny=b.y+b.vy*DT;const hits=g.enemies.filter(e=>targetable84(e)&&!b.hit.includes(e)).map(e=>[e,segmentHit(b.x,b.y,nx,ny,e.x,e.y,enemyType82(e).radius+5)]).filter(x=>x[1]!==Infinity).sort((a,b)=>a[1]-b[1]);for(const [e] of hits){b.hit.push(e);g.damageEnemy(e,b.damage,b.vx,b.vy);if(--b.pierce<=0)return false;}b.x=nx;b.y=ny;b.ttl-=dt;return b.ttl>0&&nx>=0&&nx<=W&&ny>=34&&ny<=H;});}
+function advanceSideShots75(g){g.sideShots75=g.sideShots75.filter(b=>{const nx=b.x+b.vx*DT,ny=b.y+b.vy*DT;const hits=g.enemies.filter(e=>targetable84(e)&&!b.hit.includes(e)).map(e=>[e,segmentHit(b.x,b.y,nx,ny,e.x,e.y,enemyType82(e).radius+5)]).filter(x=>x[1]!==Infinity).sort((a,b)=>a[1]-b[1]);for(const [e] of hits){b.hit.push(e);g.damageEnemy(e,b.damage,b.vx,b.vy);if(--b.pierce<=0)return false;}b.x=nx;b.y=ny;b.ttl-=DT;return b.ttl>0&&nx>=0&&nx<=W&&ny>=34&&ny<=H;});}
 // Collect first, then resolve bomb damage, so loot created by the explosion is not lost.
 // Original contact-triggered, non-expiring bomb and chance-token behavior is documented;
 // radius, drop cadence, frame rate and reward amounts are independently reconstructed.
@@ -1220,13 +1220,14 @@ function previewFit109(d,im,x,y,w,h,angle=0,flip=false){
 // inventory consumption or access to the current run. Reuse the real firing
 // clocks and projectile definitions rather than a decorative time loop.
 function previewCombat123(key,stage){
- const weapon=Object.hasOwn(WEAPON_SHOP55,key),slot=weapon?WEAPON_SHOP55[key].index:0;
+ const weapon=Object.hasOwn(WEAPON_SHOP55,key),side=Object.hasOwn(SIDE75,key),slot=weapon?WEAPON_SHOP55[key].index:0;
  let g,ticks=0;const aim={x:758,y:270},length=6;
  function reset(){
-  ticks=0;g={hero:{x:180,y:270,hp:100},weapon:slot,weaponTiers55:{[weaponKey71(slot)]:Math.max(1,stage)},elapsed:0,shots:0,lastShot:-Infinity,lastBazookaShot114:-Infinity,heroAnimTicks70:0,walkTicks119:0,moving:false,clocks81:{},chains81:[],bullets:[],effects:[],enemies:[],fieldBoosts115:key==='missile'?{missile:6}:{},boostTiers116:{missile:stage},utility77:{},bazookaTimer:0,
+  ticks=0;g={hero:{x:side?450:180,y:270,hp:100},weapon:slot,weaponTiers55:{[weaponKey71(slot)]:Math.max(1,stage)},elapsed:0,shots:0,lastShot:-Infinity,lastBazookaShot114:-Infinity,heroAnimTicks70:0,walkTicks119:0,moving:false,clocks81:{},chains81:[],bullets:[],effects:[],enemies:[],fieldBoosts115:key==='missile'?{missile:6}:{},boostTiers116:{missile:stage},utility77:{},sideShots75:[],hostile:[],bazookaTimer:0,
    effect(e){this.effects.push(e);},damageEnemy(e,n){e.hp=Math.max(0,e.hp-n);if(!e.hp)e.respawn123=this.elapsed+.65;},fireBeam:Arena.prototype.fireBeam,fireLightning:Arena.prototype.fireLightning};
-  const coords=key==='bow'?[[396,486],[396,54],[54,396],[54,144]]:key==='turret'?[[90,270],[758,270],[870,270]]:[[758,270],[815,166],[830,376],[690,120],[685,420]];
+  const coords=side?(key==='burner'?[[300,282],[240,282],[210,282]]:key==='felina'?[[416,110],[416,450]]:[[650,282],[750,282],[850,282]]):key==='bow'?[[396,486],[396,54],[54,396],[54,144]]:key==='turret'?[[90,270],[758,270],[870,270]]:[[758,270],[815,166],[830,376],[690,120],[685,420]];
   g.enemies=coords.map(([x,y])=>({x,y,hp:12,style:0,respawn123:0}));
+  if(side)g.side75={key,tier:Math.max(1,stage),left:sideDuration79(stage),cooldown:0,shots:0,absorbed:0,last:-Infinity};
   if(key==='bow'||key==='turret')g.utility77[key]={x:key==='turret'?480:g.hero.x,y:g.hero.y,left:UTILITY77[key].duration,cooldown:0,volleys:0};
  }
  reset();
@@ -1236,6 +1237,9 @@ function previewCombat123(key,stage){
   if(weapon||key==='missile')firePrimary81(g,g.hero,aim,true);
   else if(key==='bazooka'){
    g.bazookaTimer-=DT;if(g.bazookaTimer<=1e-8&&launchBazooka64(g,g.hero,aim)){g.bazookaTimer+=WEAPONS[2].interval;g.lastShot=g.elapsed;}
+  }else if(side){
+   if(key==='zombert'&&ticks%27===1)g.hostile.push({x:850,y:g.hero.y,vx:-260,vy:0,ttl:3});
+   stepSide75(g,true);advanceSideShots75(g);g.hostile=g.hostile.filter(b=>{b.x+=b.vx*DT;b.y+=b.vy*DT;b.ttl-=DT;return b.ttl>0&&b.x>30;});
   }else stepUtility77(g,true);
   advanceChains81(g);
   g.bullets=g.bullets.filter(b=>{
@@ -1291,7 +1295,7 @@ function attachNativePreview109(card,key,stage,name){
  const tiers=card.querySelector('.tierPreview47');const details=document.createElement('div');details.className='previewDetails123';details.append(summary);if(tiers)details.append(tiers);details.append(playback,note);dialog.append(bar);panel.append(canvas,details);dialog.append(panel);$('homeMenu').append(dialog);$('menuShopView').inert=true;
  requestAnimationFrame(()=>{if(dialog.isConnected&&!dialog.contains(document.activeElement))close.focus({preventScroll:true});});
  const d=canvas.getContext('2d'),v=visuals,weapon=Object.hasOwn(WEAPON_SHOP55,key),tomb=Object.hasOwn(TOMB_COST73,key),side=Object.hasOwn(SIDE75,key);
- const index=weapon?WEAPON_SHOP55[key].index:0;const combat=(weapon||['bazooka','bow','turret','missile'].includes(key))?previewCombat123(key,stage):null;
+ const index=weapon?WEAPON_SHOP55[key].index:0;const combat=(weapon||side||['bazooka','bow','turret','missile'].includes(key))?previewCombat123(key,stage):null;
  const im=(asset,x,y,w,h,angle=0,flip=false)=>previewFit109(d,asset,x,y,w,h,angle,flip);
  const frame=(bank,t,fps=15)=>bank?.length?bank[Math.floor(Math.max(0,t)*fps)%bank.length]:null;
  const effect=(bank,t,span)=>bank?.length?bank[Math.min(bank.length-1,Math.floor(clamp(t/span,0,.999)*bank.length))]:null;
@@ -1320,6 +1324,7 @@ function attachNativePreview109(card,key,stage,name){
     if(k==='bow')im(art?.bow,x-6,y-4,28,30);
     else{im(art?.turretBase,x,y+7,30,14);im(art?.turretBody,x,y-6,26,36);}
    }
+   if(g.side75){const s=g.side75,p=sidePosition75(g);im(frame(v?.sideArt75?.[s.key],g.elapsed)||item,X(p.x),Y(p.y),38,38,0,p.dir<0);for(const b of g.sideShots75){const bank=v?.sideArt75?.[b.key==='burner'?'fire':b.key==='cybark'?'gear':'vertical'];im(frame(bank,g.elapsed),X(b.x),Y(b.y),20,20,b.key==='cybark'?g.elapsed*9:Math.atan2(b.vy,b.vx)+(b.key==='felina'?Math.PI/2:0));}for(const b of g.hostile){d.fillStyle='#af514c';d.beginPath();d.arc(X(b.x),Y(b.y),3,0,Math.PI*2);d.fill();}if(s.key==='zombert'&&g.elapsed-s.last<.35)im(frame(v?.sideArt75?.shield,g.elapsed),X(g.hero.x),Y(g.hero.y),66,66);}
    for(const b of g.bullets){
     const x=X(b.x),y=Y(b.y),a=Math.atan2(b.vy,b.vx),u=v?.utilityArt77;
     const shot=b.utility77==='bow'?u?.bowShot:b.utility77==='turret'?u?.turretShot?.[b.variant77||0]:v?.art?.shots?.[b.weapon];
@@ -1339,7 +1344,7 @@ function attachNativePreview109(card,key,stage,name){
   }else if(tomb){
    const bank=v?.effects74?.[key],base=v?.equipmentUI?.[key+'Preview']||item;
    for(const [i,[dx,dy]] of [[-1,0],[1,0],[.3,-1]].entries()){const q=active?Math.min(.8,p*1.2):0;enemy(160+dx*100*(1-q),82+dy*52*(1-q),t+i*.13,false,hit&&key!=='flame'?.4:1);}
-   im(active&&hit&&bank?.length?effect(bank,p-.58,.42):base,160,85,104,100);
+   const size=104+12*(Math.max(1,stage)-1);im(active&&hit&&bank?.length?effect(bank,p-.58,.42):base,160,85,size,size*.96);
    if(active&&hit&&key==='midas')for(let i=0;i<3;i++)im(frame(v?.collect78?.coin,t+i*.07),135+i*25,55-24*(p-.58),22,22);
   }else if(side){
    hero(141,78,t);const x=key==='burner'?105:182,y=78;
