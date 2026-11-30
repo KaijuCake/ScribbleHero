@@ -1683,7 +1683,7 @@ function drawPageStart106(node,frame){
 }
 
 let titleCanvas103=null,titleEpoch103=0,titleRAF103=0,introRAF103=0,introCanvas103=null;
-let titleIntro120=null,titlePlayed120=false,titleHome136=null;
+let titleIntro120=null,titlePlayed120=false,titleHome136=null,titleIdleRAF138=0,titleIdleFrame138=146,titleIdleLast138=null;
 const titleMenu120=$('menuHome'),titleHero120=titleMenu120.querySelector('.menuHero');
 // The original movie's mask is not reproduced by the generic layer player.
 // Draw the two complete logo sprites into disjoint portions of one registered
@@ -1706,10 +1706,33 @@ function paintTitleWaiting120(){
   const image=image50('titleGray');image.className='titleWaitArt120';state.wait.replaceChildren(image);state.waitArt=art50.titleGray;
  }
 }
-function installTitleHome136(){if(artDisabled()){titleHome136?.remove();titleHome136=null;titleMenu120.classList.remove('cinematicHome136');return false;}const groups=visual101?.animations?.title_anim,bank=visuals?.layerFrames101;if(!groups?.[0]?.layers||!bank?.[3980]?.naturalWidth||!bank?.[3978]?.naturalWidth)return false;if(!titleHome136){titleHome136=sceneCanvas103('titleHome136');titleMenu120.prepend(titleHome136);}drawTitle129(titleHome136,groups,Math.min(groups[0].duration-1,146),bank);titleMenu120.classList.add('cinematicHome136');return true;}
+function stopTitleIdle138(){cancelAnimationFrame(titleIdleRAF138);titleIdleRAF138=0;titleIdleLast138=null;}
+function advanceTitleIdle138(frame,delta,limit=221){const next=frame+Math.max(0,delta)*SCENE_CLOCK103.title.rate*.06;const loop=SCENE_CLOCK103.title.loop;return next<limit?next:loop+(next-limit)%Math.max(1,limit-loop);}
+function installTitleHome136(){
+ if(artDisabled()){stopTitleIdle138();titleHome136?.remove();titleHome136=null;titleMenu120.classList.remove('cinematicHome136');return false;}
+ const groups=visual101?.animations?.title_anim,bank=visuals?.layerFrames101;
+ if(!groups?.[0]?.layers||!bank?.[3980]?.naturalWidth||!bank?.[3978]?.naturalWidth)return false;
+ if(!titleHome136){titleHome136=sceneCanvas103('titleHome136');titleMenu120.prepend(titleHome136);}
+ const limit=groups[0].duration;
+ titleIdleFrame138=clamp(titleIdleFrame138,SCENE_CLOCK103.title.buttons,limit-1);
+ drawTitle129(titleHome136,groups,Math.floor(titleIdleFrame138),bank);
+ titleHome136.dataset.frame103=String(Math.floor(titleIdleFrame138));
+ titleMenu120.classList.add('cinematicHome136');const bg=visuals?.notebook?.menu;if(bg?.src)document.documentElement.style.setProperty('--titleNotebook138','url("'+bg.src+'")');
+ if(titleIdleRAF138||document.hidden||menuView!=='home'||titleMenu120.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return true;
+ function play(now){
+  titleIdleRAF138=0;
+  if(document.hidden||menuView!=='home'||titleMenu120.hidden||document.body.classList.contains('in-game')||artDisabled()||matchMedia('(prefers-reduced-motion: reduce)').matches){titleIdleLast138=null;return;}
+  if(titleIdleLast138!==null)titleIdleFrame138=advanceTitleIdle138(titleIdleFrame138,Math.min(100,now-titleIdleLast138),limit);
+  titleIdleLast138=now;
+  const integer=Math.floor(titleIdleFrame138);
+  if(titleHome136.dataset.frame103!==String(integer)){drawTitle129(titleHome136,groups,integer,bank);titleHome136.dataset.frame103=String(integer);}
+  titleIdleRAF138=requestAnimationFrame(play);
+ }
+ titleIdleRAF138=requestAnimationFrame(play);return true;
+}
 function finishTitle120(animate=false){
  titlePlayed120=true;const state=titleIntro120;titleIntro120=null;cancelAnimationFrame(titleRAF103);titleRAF103=0;
- if(state){clearTimeout(state.timeout);if(titleCanvas103&&!titleHome136){titleHome136=titleCanvas103;titleHome136.className='titleHome136';titleMenu120.prepend(titleHome136);}installTitleHome136();state.overlay.remove();}else if(menuView==='home')installTitleHome136();
+ if(state){clearTimeout(state.timeout);if(titleCanvas103&&!titleHome136){titleIdleFrame138=Math.max(SCENE_CLOCK103.title.buttons,Number(titleCanvas103.dataset.frame103)||146);titleHome136=titleCanvas103;titleHome136.className='titleHome136';titleMenu120.prepend(titleHome136);}installTitleHome136();state.overlay.remove();}else if(menuView==='home')installTitleHome136();
  titleCanvas103=null;titleHero120.inert=false;titleMenu120.classList.remove('titleOpening120','titleWaiting103');
  if(animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&menuView==='home'&&!titleMenu120.classList.contains('cinematicHome136')){
   titleHero120.classList.remove('titleArrive120');void titleHero120.offsetWidth;titleHero120.classList.add('titleArrive120');
@@ -1738,13 +1761,13 @@ function startTitle103(){
  // Only start after every referenced native frame has been decoded.
  const ids=new Set();for(const group of groups)for(const layer of group.layers)for(const key of layer)if(key[5]>=0)ids.add(key[5]);
  if([...ids].some(id=>!bank[id]?.complete||!bank[id]?.naturalWidth))return;
- clearTimeout(state.timeout);state.phase='playing';
+ clearTimeout(state.timeout);state.phase='playing';const bg=visuals?.notebook?.menu;if(bg?.src)document.documentElement.style.setProperty('--titleNotebook138','url("'+bg.src+'")');
  const canvas=sceneCanvas103('titleNative103 titleScene120');titleCanvas103=canvas;
  // The recovered title coordinates use 2048 x 1536; its 4:3 canvas is
  // contained in the notebook viewport, not the smaller final logo slot.
  drawTitle129(canvas,groups,0,bank);state.viewport.replaceChildren(canvas);
  titleEpoch103=performance.now();
- const end=Math.min(groups[0].duration-1,SCENE_CLOCK103.title.buttons+12);
+ const end=Math.min(groups[0].duration-1,SCENE_CLOCK103.title.buttons);
  let last=-1;
  function play(now){
   if(titleIntro120!==state)return;
@@ -1760,7 +1783,7 @@ function startTitle103(){
 const titleBootObserver120=new MutationObserver(()=>{if(document.body.classList.contains('engine-ready')){titleBootObserver120.disconnect();title50();}});
 titleBootObserver120.observe(document.body,{attributes:true,attributeFilter:['class']});
 if(document.body.classList.contains('engine-ready'))requestAnimationFrame(title50);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&titleIntro120)finishTitle120(false);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(titleIntro120)finishTitle120(false);stopTitleIdle138();}else if(titlePlayed120&&menuView==='home')installTitleHome136();});
 
 function stopIntro103(){cancelAnimationFrame(introRAF103);introRAF103=0;stopCinematic104();introCanvas103?.parentElement?.classList.contains('cinemaViewport121')&&introCanvas103.parentElement.remove();introCanvas103?.remove();introCanvas103=null;overlay.classList.remove('nativeIntro103','introTextReady103');skip.hidden=false;}
 function startIntro103(){introCanvas103=sceneCanvas103('introNative103');const viewport=document.createElement('div');viewport.className='cinemaViewport121';viewport.append(introCanvas103);overlay.prepend(viewport);overlay.classList.add('nativeIntro103');skip.hidden=false;const started=performance.now();const play=now=>{if(!entry||!introCanvas103)return;const f=(now-started)*.03;overlay.dataset.frame103=f.toFixed(2);if(f>=88){clear50(true);return;}drawPageStart106(introCanvas103,f);skip.hidden=false;overlay.classList.toggle('introTextReady103',f>10);introRAF103=requestAnimationFrame(play);};play(started);}
@@ -1776,7 +1799,7 @@ window.addEventListener('paperwars:artwork-ready',title50);
 const pause50=setPaused;setPaused=function(v){if(entry&&!v)return;return pause50(v);};
 function clear50(resume){if(!entry)return;stopIntro103();const same=entry.arena===arena;entry=null;clearTimeout(timer);overlay.hidden=true;$('screen').append(overlay);document.body.classList.remove('entry50');if(resume&&same&&document.body.classList.contains('in-game')&&!document.hidden){pause50(false);c.focus();}}
 function begin50(){if(!art50||!document.body.classList.contains('in-game')||finished()||stress)return;clear50(false);const id=arena.campaign?.plan.progressId,n=Number(id?.slice(0,-1));if(id&&(!Number.isInteger(n)||n<1||n>11))return;entry={arena};pause50(true);document.body.classList.add('entry50');ink.replaceChildren();ink.classList.toggle('chapterStamp106',!!id&&n>=1&&n<=10);if(!id){ink.append(image50('survival'));page.textContent='Survival';}else if(n===11){ink.append(image50('bonus'));page.textContent='Page '+id.slice(-1);}else{ink.append(image50('chapter','chapter50'),image50('number'+n,'number50'));page.textContent='Page '+id.slice(-1);}tool.src=art50.stamp.src;cinematicHost121().append(overlay);overlay.hidden=false;overlay.setAttribute('aria-label',id?'Chapter '+n+', '+page.textContent:'Survival mode');skip.focus();if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&startCinematic104(id))return;startStamp104();}
-function skipEntry104(){if(skip.hidden)return;if(cinematic104){finishCinematic104(true);return;}clear50(true);}skip.onclick=skipEntry104;overlay.addEventListener('pointerdown',e=>{if(!e.target.closest('button')&&!skip.hidden)skipEntry104();});window.addEventListener('keydown',e=>{if(entry){if(e.code==='Escape'||e.code==='Space'||e.code==='Enter'){e.preventDefault();if(!skip.hidden)skipEntry104();}e.stopImmediatePropagation();}},true);window.addEventListener('blur',()=>clear50(false));document.addEventListener('visibilitychange',()=>{if(document.hidden)clear50(false);});const view50=setMenuView;setMenuView=function(v){clear50(false);if(v!=='home')finishTitle120(false);view50(v);if(v==='home')title50();};
+function skipEntry104(){if(skip.hidden)return;if(cinematic104){finishCinematic104(true);return;}clear50(true);}skip.onclick=skipEntry104;overlay.addEventListener('pointerdown',e=>{if(!e.target.closest('button')&&!skip.hidden)skipEntry104();});window.addEventListener('keydown',e=>{if(entry){if(e.code==='Escape'||e.code==='Space'||e.code==='Enter'){e.preventDefault();if(!skip.hidden)skipEntry104();}e.stopImmediatePropagation();}},true);window.addEventListener('blur',()=>clear50(false));document.addEventListener('visibilitychange',()=>{if(document.hidden)clear50(false);});const view50=setMenuView;setMenuView=function(v){clear50(false);if(v!=='home'){finishTitle120(false);stopTitleIdle138();}view50(v);if(v==='home')title50();};
 for(const id of ['equipStart','menuSurvival']){const b=$(id),old=b.onclick;if(typeof old==='function')b.onclick=function(e){const value=old.call(this,e);if(value&&typeof value.then==='function')value.then(begin50);else begin50();return value;};}
 async function load50(){try{const r=await artFetch100('start-ui-v51.json',{cache:'no-cache'});if(!r.ok)throw Error('HTTP');const raw=await r.text();if(raw.length>512*1024)throw Error('size');const data=JSON.parse(raw),keys=['chapter','stamp','pencil','titleGray','titleColor','survival','bonus','storyButton','survivalButton','settingsButton','results','trophy',...Array.from({length:10},(_,i)=>'number'+(i+1))];const loaded={};await Promise.all(keys.map(async key=>{const src=data[key]?.join('');if(!/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(src))throw Error('format');const im=new Image();await new Promise((ok,bad)=>{im.onload=ok;im.onerror=bad;im.src=src;});if(!im.width||!im.height||im.width>480||im.height>300)throw Error('dimensions');loaded[key]=im;}));art50=loaded;survivalArt51=loaded;title50();const trophy=$('survivalRecords51')?.querySelector('img');if(trophy){trophy.src=loaded.trophy.src;trophy.hidden=false;}if(arena.survival51&&resultShown)refreshMatchArt();status.textContent=keys.length+' original title and entry images ready';}catch{status.textContent='Title/entry artwork unavailable · fallback active';}}void load50();
 })();
@@ -2686,6 +2709,22 @@ body:not(.in-game):not(.lab-open) #homeMenu:has(#menuEquipment:not([hidden])){wi
  #equipSheet73 .equipActions135{position:static;display:grid;grid-template-columns:1fr 1fr;gap:8px}
  #menuEquipment #equipSheet73 #equipShop,#menuEquipment #equipSheet73 #equipStart{position:static;width:100%;height:44px}
 }
+</style>
+<style id="titleIdle138">
+/* One native backdrop under the transparent opening/idle canvas, so the
+   handoff does not replace the paper with a flat color. */
+body:not(.in-game):not(.lab-open) #homeMenu:has(#menuHome:not([hidden]).cinematicHome136){background-color:#e8dfc8!important;background-image:var(--notebook-menu,none)!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
+#homeMenu #menuHome.cinematicHome136{background:transparent!important}
+#homeMenu #menuHome.cinematicHome136 .menuHero{left:0;right:0;top:0;bottom:0;margin:0;padding:0;max-width:none;max-height:none}
+#homeMenu #menuHome.cinematicHome136 .menuActions{left:0;right:0;top:0;bottom:0;width:100%;height:100%;margin:0;padding:0}
+#homeMenu #menuHome.cinematicHome136 .menuActions #menuStory,
+#homeMenu #menuHome.cinematicHome136 .menuActions #menuSurvival,
+#homeMenu #menuHome.cinematicHome136 .menuActions #menuShop{left:auto;right:auto;inset-inline:0;margin-inline:auto!important;transform:none!important;justify-self:center}
+#homeMenu #menuHome.cinematicHome136 .menuActions #menuStory{width:27%;max-width:none;top:51%;height:13%}
+#homeMenu #menuHome.cinematicHome136 .menuActions #menuSurvival{width:25%;max-width:none;top:65%;height:13%}
+#homeMenu #menuHome.cinematicHome136 .menuActions #menuShop{width:17%;min-width:0!important;max-width:none;top:79%;height:10%;font-size:clamp(10px,2.7cqw,22px)}
+#titleIntro120 .titleViewport120{background-color:#e8dfc8;background-image:var(--titleNotebook138,var(--notebook-menu,none));background-size:100% 100%;background-repeat:no-repeat}
+#homeMenu #menuHome.cinematicHome136 .menuActions #menuSettings{bottom:6%}
 </style>
 </body></html>
 
