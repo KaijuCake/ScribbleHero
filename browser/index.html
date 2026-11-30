@@ -585,7 +585,8 @@ function ownsWeapon80(i,tiers=progress.economy.weaponTiers){const k=Object.keys(
 const POWER69={whiteout:{name:'White Out Grenade',short:'White Out',price:750},marker:{name:'Red Marker of Death',short:'Marker',price:1500},hole:{name:'Black Hole Punch',short:'Black Hole',price:1500},blossom:{name:'Death Blossom',short:'Blossom',price:1500},bow:{name:'Deadly Dart a Whirl',short:'Darts',price:1500},turret:{name:'Bulletron',short:'Bulletron',price:1500}};
 const POWER_KEYS69=['whiteout','marker','hole','blossom','bazooka','bow','turret'];
 const UTILITY77={bow:{duration:6,interval:.6},turret:{duration:8,interval:.25}};
-const POWER_TIME126=Object.freeze({marker:3,hole:2,whiteout:.35,blossom:1.2});
+// Persistent traps match the base tombstone active duration; instant attacks retain their original port timings.
+const POWER_TIME126=Object.freeze({marker:TOMB_RULES.duration,hole:TOMB_RULES.duration,whiteout:.35,blossom:1.2});
 // Fixed-step timers must reach exactly zero rather than retaining a tiny
 // positive remainder and displaying an extra second in the HUD.
 function remainingTime126(value,dt=DT){const left=Math.max(0,(Number(value)||0)-dt);return left<1e-8?0:left;}
