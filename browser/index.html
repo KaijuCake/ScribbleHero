@@ -1963,7 +1963,7 @@ body.in-game:not(.lab-open).survival51 #playbar{display:none!important}
 #homeMenu #titleIntro120 .titleSkip120:focus-visible{outline:2px dashed #51442f;outline-offset:2px}
 #homeMenu #menuHome .titleArrive120{animation:titleArrive120 .20s ease-out both}
 @keyframes titleArrive120{from{opacity:.25}to{opacity:1}}
-@media(orientation:portrait){#homeMenu #titleIntro120{grid-template-rows:minmax(0,1fr) auto;gap:10px}#homeMenu #titleIntro120 .titleSkip120{min-height:44px;justify-self:center}}
+@media(orientation:portrait){#homeMenu #titleIntro120{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px}#homeMenu #titleIntro120 .titleViewport120{flex:0 1 auto;width:100%;height:auto;aspect-ratio:4/3;max-height:calc(100% - 58px)}#homeMenu #titleIntro120 .titleSkip120{min-height:44px;flex-shrink:0;align-self:center}}
 @media(prefers-reduced-motion:reduce){#homeMenu #menuHome .titleArrive120{animation:none}}
 </style>
 </body></html>
