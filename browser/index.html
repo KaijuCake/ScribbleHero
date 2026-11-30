@@ -2726,5 +2726,30 @@ body:not(.in-game):not(.lab-open) #homeMenu:has(#menuHome:not([hidden]).cinemati
 #titleIntro120 .titleViewport120{background-color:#e8dfc8;background-image:var(--titleNotebook138,var(--notebook-menu,none));background-size:100% 100%;background-repeat:no-repeat}
 #homeMenu #menuHome.cinematicHome136 .menuActions #menuSettings{bottom:6%}
 </style>
+<style id="shopRoom139">
+/* Increase the paper-card area, not the recovered sprite scale. Reserve
+   a bounded art slot so additional space goes to labels and padding. */
+#menuShopView #shopGrid{gap:12px;padding:8px;align-items:stretch}
+#menuShopView #shopGrid .catalogRef110{flex-basis:clamp(330px,66cqw,550px);width:clamp(330px,66cqw,550px);min-height:210px;grid-template-columns:minmax(0,1fr) minmax(96px,29%);gap:8px 14px;padding:clamp(17px,3.5cqw,28px) clamp(19px,4cqw,32px);align-self:stretch}
+#menuShopView #shopGrid .catalogArt132 .catalogIcon110{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:88%;height:90%;max-width:min(88%,210px);max-height:min(90%,112px);object-fit:contain}
+#menuShopView #shopGrid .catalogRef110 h3{font-size:clamp(12px,4.4cqw,18px);line-height:1.18}
+#menuShopView #shopGrid .catalogRef110 h3.originalLabel48{height:clamp(18px,7.5cqw,32px)}
+#menuShopView #shopGrid .catalogRef110>.description110{font-size:clamp(10px,2.8cqw,13px);line-height:1.2}
+#menuShopView #shopGrid .catalogActions110{gap:5px}
+#menuShopView #shopGrid .catalogActions110 button:not(.filmPreview110){font-size:clamp(10px,3cqw,13px)}
+#menuShopView #shopGrid .catalogActions110 .filmPreview110{width:clamp(30px,11cqw,48px);height:clamp(30px,11cqw,48px)}
+@media(orientation:landscape) and (max-height:440px){
+ #menuShopView #shopGrid{gap:10px;padding:6px}
+ #menuShopView #shopGrid .catalogRef110{flex-basis:clamp(320px,59cqw,445px);width:clamp(320px,59cqw,445px);min-height:190px;padding:13px 19px;gap:5px 11px}
+ #menuShopView #shopGrid .catalogArt132 .catalogIcon110{max-width:min(88%,166px);max-height:min(90%,82px)}
+ #menuShopView #shopGrid .catalogActions110{gap:3px}
+ #menuShopView #shopGrid .catalogActions110 .filmPreview110{width:32px;height:32px}
+}
+@media(orientation:portrait){
+ #menuShopView #shopGrid{gap:10px;padding:6px}
+ #menuShopView #shopGrid .catalogRef110{width:100%;flex:0 0 auto;min-height:220px;aspect-ratio:auto;padding:17px 16px;gap:7px 10px;grid-template-columns:minmax(0,1fr) minmax(82px,30%)}
+ #menuShopView #shopGrid .catalogArt132 .catalogIcon110{max-width:min(88%,156px);max-height:min(90%,92px)}
+}
+</style>
 </body></html>
 
