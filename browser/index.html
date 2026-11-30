@@ -1253,7 +1253,7 @@ function previewCombat123(key,stage){
     for(const e of g.enemies){if(e.hp<=0)continue;const dx=g.tomb.x-e.x,dy=g.tomb.y-e.y,n=Math.hypot(dx,dy);if(n>1){const m=Math.min(n,110*DT);e.x+=dx/n*m;e.y+=dy/n*m;}g.tombContact(e);}
     if(g.tomb.left<=0){g.settleTombCoins();g.tomb=null;}
    }else if(g.activated124&&(key==='marker'||key==='Slow Time'||key==='Shield')){
-    if(key!=='Slow Time'||!boostActive115(g,'time')||g.fieldTick115%2===0)for(const e of g.enemies){if(e.hp<=0)continue;const dx=g.hero.x-e.x,dy=g.hero.y-e.y,n=Math.hypot(dx,dy);if(n>28){const m=Math.min(n-28,100*DT);e.x+=dx/n*m;e.y+=dy/n*m;}else if(key==='Shield'&&g.hitTimer<=0){const hp=g.hero.hp;g.hurt(25);if(g.hero.hp===hp){g.blocked124++;g.hitTimer=.35;}}}
+    if(key!=='Slow Time'||!boostActive115(g,'time')||g.fieldTick115%2===0)for(const e of g.enemies){if(e.hp<=0)continue;const dx=g.hero.x-e.x,dy=g.hero.y-e.y,n=Math.hypot(dx,dy),stop=key==='marker'?0:28;if(n>stop){const m=Math.min(n-stop,100*DT);e.x+=dx/n*m;e.y+=dy/n*m;}else if(key==='Shield'&&g.hitTimer<=0){const hp=g.hero.hp;g.hurt(25);if(g.hero.hp===hp){g.blocked124++;g.hitTimer=.35;}}}
    }
    stepPower69(g);
   }
