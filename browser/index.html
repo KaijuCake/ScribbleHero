@@ -1648,7 +1648,22 @@ function drawPageStart106(node,frame){
 
 let titleCanvas103=null,titleEpoch103=0,titleRAF103=0,introRAF103=0,introCanvas103=null;
 let titleIntro120=null,titlePlayed120=false;
-const titleMenu120=$('menuHome'),titleHero120=titleMenu120.querySelector('.menuHero'),titleOmit120=new Set([1,2,3,4,5,6]);
+const titleMenu120=$('menuHome'),titleHero120=titleMenu120.querySelector('.menuHero');
+// The original movie's mask is not reproduced by the generic layer player.
+// Draw the two complete logo sprites into disjoint portions of one registered
+// rectangle, rather than layering two differently positioned copies.
+const titleBackOmit129=new Set([0,1,2,3,4,5,6,9,10]),titlePencilOmit129=new Set(Array.from({length:16},(_,i)=>i+1));
+function titleLogoRect129(color){const w=1120,h=w*color.naturalHeight/color.naturalWidth;return {x:(2048-w)/2,y:105,w,h};}
+function drawTitle129(node,groups,frame,bank){
+ const d=node.getContext('2d');d.setTransform(1,0,0,1,0,0);d.clearRect(0,0,node.width,node.height);
+ const s=Math.min(node.width/2048,node.height/1536);d.setTransform(s,0,0,s,(node.width-2048*s)/2,(node.height-1536*s)/2);
+ renderLayerGroup101(groups,0,frame,0,d,titleBackOmit129,bank);
+ const color=bank[3980],gray=bank[3978],{x,y,w,h}=titleLogoRect129(color),reveal=clamp((frame-89)/25,0,1);
+ if(reveal<1){d.save();d.beginPath();d.rect(x+w*reveal,y,w*(1-reveal),h);d.clip();d.drawImage(gray,x,y,w,h);d.restore();}
+ if(reveal>0){d.save();d.beginPath();d.rect(x,y,w*reveal,h);d.clip();d.drawImage(color,x,y,w,h);d.restore();}
+ // Keep the native pencil in the foreground, including its original motion.
+ renderLayerGroup101(groups,0,frame,0,d,titlePencilOmit129,bank);
+}
 function paintTitleWaiting120(){
  const state=titleIntro120;if(!state||state.phase!=='waiting')return;
  if(art50?.titleGray&&state.waitArt!==art50.titleGray){
@@ -1668,11 +1683,11 @@ function startTitle103(){
  if(document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches){finishTitle120(false);return;}
  let state=titleIntro120;
  if(!state){
-  const opening=document.createElement('div');opening.id='titleIntro120';opening.setAttribute('role','region');opening.setAttribute('aria-label','Opening animation');
+  const opening=document.createElement('div');opening.id='titleIntro120';opening.setAttribute('role','dialog');opening.setAttribute('aria-modal','true');opening.setAttribute('aria-label','Scribble Hero opening animation');
   const viewport=document.createElement('div');viewport.className='titleViewport120';
   const wait=document.createElement('div');wait.className='titleWait120';wait.textContent='Scribble Hero';viewport.append(wait);
   const skip=document.createElement('button');skip.type='button';skip.className='titleSkip120';skip.textContent='Skip';skip.setAttribute('aria-label','Skip opening animation');
-  opening.append(viewport,skip);titleMenu120.append(opening);titleHero120.inert=true;titleMenu120.classList.add('titleOpening120');
+  opening.append(viewport,skip);(document.fullscreenElement||document.body).append(opening);titleHero120.inert=true;titleMenu120.classList.add('titleOpening120');
   state={overlay:opening,viewport,wait,skip,phase:'waiting',timeout:0};titleIntro120=state;
   skip.onclick=()=>{finishTitle120(false);$('menuStory').focus({preventScroll:true});};
   opening.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();skip.click();}});
@@ -1690,16 +1705,16 @@ function startTitle103(){
  const canvas=sceneCanvas103('titleNative103 titleScene120');titleCanvas103=canvas;
  // The recovered title coordinates use 2048 x 1536; its 4:3 canvas is
  // contained in the notebook viewport, not the smaller final logo slot.
- drawScene103(canvas,'title_anim',0,titleOmit120);state.viewport.replaceChildren(canvas);
+ drawTitle129(canvas,groups,0,bank);state.viewport.replaceChildren(canvas);
  titleEpoch103=performance.now();
- const end=Math.min(groups[0].duration-1,SCENE_CLOCK103.title.buttons);
+ const end=Math.min(groups[0].duration-1,SCENE_CLOCK103.title.buttons+12);
  let last=-1;
  function play(now){
   if(titleIntro120!==state)return;
   if(menuView!=='home'||titleMenu120.hidden||document.hidden){finishTitle120(false);return;}
   const frame=Math.min(end,(now-titleEpoch103)*SCENE_CLOCK103.title.rate*.06);
   const integer=Math.floor(frame);
-  if(integer!==last){last=integer;canvas.dataset.frame103=String(integer);drawScene103(canvas,'title_anim',integer,titleOmit120);}
+  if(integer!==last){last=integer;canvas.dataset.frame103=String(integer);drawTitle129(canvas,groups,integer,bank);}
   if(frame>=end){finishTitle120(true);return;}
   titleRAF103=requestAnimationFrame(play);
  }
@@ -2337,5 +2352,19 @@ body.in-game:not(.lab-open).survival51 #playbar{display:none!important}
  #menuShopView #shopGrid .catalogRef110{min-height:146px;align-self:stretch}
  #menuShopView #shopGrid .catalogRef110>.description110{font-size:10px}
 }
-</style></body></html>
+</style><style id="openingTitle129">
+/* Independent fullscreen stage: never squeeze a 4:3 movie into the 2:1 notebook. */
+#titleIntro120{position:fixed;inset:0;z-index:2147483000;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#f3ead5;isolation:isolate;overflow:hidden;width:100%;height:100vh;height:100dvh;--padTop129:max(8px,env(safe-area-inset-top));--padBottom129:max(8px,env(safe-area-inset-bottom));padding:var(--padTop129) max(12px,env(safe-area-inset-right)) var(--padBottom129) max(12px,env(safe-area-inset-left))}
+#titleIntro120 .titleViewport120{position:relative;flex:0 1 auto;min-width:0;min-height:0;width:min(100%,1120px,calc((100dvh - var(--padTop129) - var(--padBottom129) - 56px)*4/3));aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden}
+#titleIntro120 .titleScene120{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center;pointer-events:none}
+#titleIntro120 .titleWait120{position:absolute;inset:0;display:grid;place-items:center;font:900 clamp(20px,5vw,48px)/1.1 system-ui;color:#346f32;text-align:center}
+#titleIntro120 .titleWaitArt120{width:min(75%,480px);height:auto;max-width:100%;max-height:95%;object-fit:contain}
+#titleIntro120 .titleSkip120{position:relative;flex:0 0 auto;min-width:80px;min-height:44px;padding:5px 16px;border:1px solid #695c47;border-radius:3px;background:#f2e5bc;color:#3a3026;font-weight:bold;line-height:1.2;box-shadow:none;touch-action:manipulation;margin:0}
+#titleIntro120 .titleSkip120:focus-visible{outline:2px dashed #51442f;outline-offset:2px}
+@media(orientation:landscape) and (max-height:440px){#titleIntro120{flex-direction:row;gap:8px}#titleIntro120 .titleViewport120{width:min(calc(100% - 88px),calc((100dvh - var(--padTop129) - var(--padBottom129))*4/3))}#titleIntro120 .titleSkip120{align-self:flex-end}}
+#homeMenu #menuHome .menuBrand{min-width:0;min-height:0;box-sizing:border-box}
+#homeMenu #menuHome #title50{position:relative;max-width:100%;max-height:100%;min-width:0;min-height:0;flex:none}
+#homeMenu #menuHome #title50 .titleFinal120{display:block;object-fit:contain;object-position:center}
+</style>
+</body></html>
 
