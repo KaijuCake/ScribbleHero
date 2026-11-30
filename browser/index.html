@@ -1228,10 +1228,10 @@ function attachNativePreview109(card,key,stage,name){
  if(label){title.className='originalLabel48';title.style.setProperty('--label48',label.style.getPropertyValue('--label48'));}
  const close=document.createElement('button');close.type='button';close.className='previewClose110';close.textContent='Back';close.setAttribute('aria-label','Close item preview');if(uiArt?.back){close.classList.add('previewBackArt110');close.style.setProperty('--preview-back110','url("'+uiArt.back.src+'")');}
  close.onclick=()=>{selected46='';refreshShop();document.querySelector('#shopGrid .catalog46[data-item="'+CSS.escape(key)+'"] .detailNative108')?.focus();};
- bar.append(title,close);
+ if(label)title.style.setProperty('--ratio48',label.style.getPropertyValue('--ratio48'));bar.append(title,close);
  const tiers=card.querySelector('.tierPreview47');if(tiers)dialog.append(bar,tiers);else dialog.append(bar);
  panel.append(canvas,button,note);dialog.append(panel);$('homeMenu').append(dialog);$('menuShopView').inert=true;
- requestAnimationFrame(()=>{if(dialog.isConnected)close.focus();});
+ requestAnimationFrame(()=>{if(dialog.isConnected&&!dialog.contains(document.activeElement))close.focus({preventScroll:true});});
  const d=canvas.getContext('2d'),v=visuals,weapon=Object.hasOwn(WEAPON_SHOP55,key),tomb=Object.hasOwn(TOMB_COST73,key),side=Object.hasOwn(SIDE75,key);
  const index=weapon?WEAPON_SHOP55[key].index:0;
  const im=(asset,x,y,w,h,angle=0,flip=false)=>previewFit109(d,asset,x,y,w,h,angle,flip);
@@ -1321,7 +1321,7 @@ function formatCatalog110(cat){
   const actions=document.createElement('div');actions.className='catalogActions110';
   const price=document.createElement('span');price.className='catalogPrice110';const amount=buy?.textContent.match(/([\d,]+)\s+coins\b/i)?.[1];
   if(amount){if(uiArt?.coin){const coin=document.createElement('img');coin.src=uiArt.coin.src;coin.alt='';price.append(coin);}price.append(document.createTextNode(amount));price.setAttribute('aria-label',amount+' coins');}
-  else price.textContent=buy?.textContent||'';
+  else price.hidden=true;
   actions.append(price);
   if(detail&&cat!=='Coins'){
    detail.classList.add('filmPreview110');detail.classList.remove('hasNativeFrame108','originalLabel48');detail.textContent='Preview';detail.setAttribute('aria-label','Preview '+h.textContent);actions.append(detail);
@@ -1329,19 +1329,47 @@ function formatCatalog110(cat){
   const stars=document.createElement('div');stars.className='catalogStars110';const e=progress.economy,t=Object.hasOwn(e.weaponTiers,item)?e.weaponTiers[item]:Object.hasOwn(e.recovery73.tombs,item)?e.recovery73.tombs[item]:e.side75.tiers[item]??e.boostTiers116?.[item];
   if(Number(card.dataset.tiers)===3&&t!==undefined){stars.setAttribute('aria-label','Tier '+t+' of 3');const a=visuals?.interface100;for(let n=1;n<=3;n++){const s=n<=t?a?.goldStar:a?.grayStar;if(s){const i=document.createElement('img');i.src=s.src;i.alt='';stars.append(i);}else stars.append(document.createTextNode(n<=t?'★':'☆'));}actions.append(stars);}
   if(buy){const label=buy.textContent,art=uiArt?.[/upgrade/i.test(label)?'upgrade':'buy'];if(amount&&art){buy.classList.add('purchase110');buy.style.setProperty('--purchase110','url("'+art.src+'")');buy.setAttribute('aria-label',label);}actions.append(buy);}
-  if(owned){owned.classList.add('owned110');actions.append(owned);}
+  if(owned){owned.classList.add('owned110');actions.append(owned);}if(buy&&!amount){buy.classList.add('purchaseState122');}if(buy&&amount&&buy.disabled){buy.title='Not enough coins or inventory full';}if(!buy&&cat!=='Coins')card.classList.add('catalogUnavailable122');
   card.querySelectorAll(':scope>.catalogNote').forEach(n=>{n.hidden=true;});
   card.querySelectorAll(':scope>.tierPreview47').forEach(n=>{if(!card.classList.contains('previewSelected110'))n.hidden=true;});
-  if(info)info.classList.add('description110');if(im)im.classList.add('catalogIcon110');if(!buy){const msg=card.querySelector(':scope>.catalogNote');if(msg&&info){info.title=msg.textContent;}if(cat==='Coins')price.textContent='Unavailable';}
+  if(info)info.classList.add('description110');if(im)im.classList.add('catalogIcon110');if(!buy){const msg=card.querySelector(':scope>.catalogNote');if(msg&&info){info.title=msg.textContent;}if(cat==='Coins'){price.hidden=false;price.textContent='Unavailable';}}
   card.append(actions);card.classList.add('catalogRef110');
  }
 }
 const refreshBefore52=refreshShop;refreshShop=function(){
- const grid=$('shopGrid'),pos=grid.scrollLeft;closePreview110();refreshBefore52();const cat=$('shopTabs').querySelector('[aria-selected=true]')?.textContent;
- if(catalogCategory110!==cat){selected46='';catalogCategory110=cat;grid.scrollLeft=0;}else grid.scrollLeft=pos;
+ const grid=$('shopGrid'),pos=grid.scrollLeft,top=grid.scrollTop;closePreview110();refreshBefore52();const cat=$('shopTabs').querySelector('[aria-selected=true]')?.textContent;
+ const changed=catalogCategory110!==cat;if(changed){selected46='';catalogCategory110=cat;}
  if(!$('menuShopView').hidden&&selected46){const item=catalog46[cat]?.find(x=>x[0]===selected46),card=Array.from(grid.querySelectorAll('.catalog46')).find(c=>c.querySelector('h3').textContent===selected46);if(card&&item&&cat!=='Coins')attachNativePreview109(card,item[1],(Object.hasOwn(BOOST_FIELD116,item[1])?(previewTiers47.get(selected46)??progress.economy.boostTiers116[item[1]]):previewTiers47.get(selected46)||progress.economy.weaponTiers[item[1]]||progress.economy.recovery73.tombs[item[1]]||progress.economy.side75.tiers[item[1]]||1),selected46);}
- formatCatalog110(cat);
+ formatCatalog110(cat);grid.scrollLeft=changed?0:pos;grid.scrollTop=changed?0:top;syncShopNav122();
 };
+
+// Shop navigation is independent of catalog rendering and does not mutate
+// purchase state. Controls are created once and retain their focus on refresh.
+function syncShopNav122(){
+ const grid=$('shopGrid'),prev=$('shopPrev122'),next=$('shopNext122');if(!prev||!next)return;
+ const vertical=matchMedia('(orientation:portrait)').matches,offset=vertical?grid.scrollTop:grid.scrollLeft;
+ const max=vertical?grid.scrollHeight-grid.clientHeight:grid.scrollWidth-grid.clientWidth;
+ prev.disabled=offset<=2;next.disabled=max-offset<=2;
+}
+function installShopNav122(){
+ const view=$('menuShopView'),grid=$('shopGrid'),top=view.querySelector('.menuTop');
+ if($('shopPrev122'))return;
+ const balance=$('shopBalance'),tools=document.createElement('div');tools.className='shopHeaderTools122';tools.append(balance);
+ const nav=document.createElement('div');nav.className='shopNav122';nav.setAttribute('role','group');nav.setAttribute('aria-label','Browse shop items');
+ for(const [id,caption,direction] of [['shopPrev122','‹',-1],['shopNext122','›',1]]){
+  const b=document.createElement('button');b.type='button';b.id=id;b.textContent=caption;b.setAttribute('aria-label',direction<0?'Previous items':'Next items');
+  b.onclick=()=>{const vertical=matchMedia('(orientation:portrait)').matches,card=grid.querySelector('.catalogRef110'),step=vertical?(card?.offsetHeight||grid.clientHeight)+8:(card?.offsetWidth||grid.clientWidth)+8;grid.scrollBy({[vertical?'top':'left']:direction*step,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});};nav.append(b);
+ }
+ tools.append(nav);top.insertBefore(tools,$('shopReturn'));
+ grid.setAttribute('role','region');grid.setAttribute('aria-label','Shop catalog');grid.tabIndex=0;
+ grid.addEventListener('scroll',syncShopNav122,{passive:true});
+ if(window.ResizeObserver)new ResizeObserver(syncShopNav122).observe(grid);
+ window.addEventListener('resize',syncShopNav122);
+ const status=$('shopStatus');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+ syncShopNav122();
+}
+installShopNav122();
+
 const previewStyle52=document.createElement('style');previewStyle52.textContent='#shopGrid:has(.preview52){align-items:start}#shopGrid .preview52{width:100%;margin:8px 0 0;display:grid;gap:5px;justify-items:center}#shopGrid .preview52 canvas{width:100%;height:auto;max-width:320px;border:1px dashed #887658;border-radius:4px}#shopGrid .preview52 small{font-size:10px;color:#625641;line-height:1.2}#shopGrid .preview52 button{min-height:44px;margin:0;background:#e9d9aa;border:1px solid #7b674a;border-radius:4px 8px 5px 7px;color:#382d20}';document.head.append(previewStyle52);const style55=document.createElement('style');style55.textContent='#shopGrid .owned55{font-weight:bold;color:#506539}#shopGrid .weaponBuy55{width:100%;white-space:normal;min-height:44px;padding:5px 8px;margin:5px 0}#shopGrid .weaponBuy55:disabled{opacity:.55}#shopGrid .weaponBuy55.uiPurchase::before{width:46px;flex-shrink:0}';document.head.append(style55);
 const oldApply=applyPack;applyPack=async function(...args){const ok=await oldApply(...args);if(ok){applyInterface();window.dispatchEvent(new Event('paperwars:artwork-ready'));}return ok;};const oldAudio=updateAudioUI;updateAudioUI=function(){oldAudio();skin($('menuSound'),audio.enabled?'sound':'muted');};
 async function decodeUI61(path,cache){const r=await artFetch100(path,{cache});if(!r.ok)throw Error('HTTP '+r.status);const txt=await r.text();if(txt.length>1024*1024)throw Error('UI pack too large');const p=JSON.parse(txt),all=[...keys,...matchKeys.map(k=>'matchUI.'+k),...equipKeys.map(k=>'equipmentUI.'+k),'notebook.menu','notebook.equipment','notebook.gameplay'];const loaded={};await Promise.all(all.map(async k=>{if(!Array.isArray(p[k])){if(keys.indexOf(k)>=26)return;throw Error('Missing '+k);}const src=p[k].join('');if(!/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(src))throw Error('Invalid '+k);const im=new Image();await new Promise((ok,bad)=>{im.onload=ok;im.onerror=bad;im.src=src;});if(!im.width||im.width*im.height>1048576)throw Error('Invalid dimensions');loaded[k]=im;}));return loaded;}
@@ -1988,6 +2016,82 @@ body.in-game:not(.lab-open).survival51 #playbar{display:none!important}
  #start50.cinematic104:not([hidden]),#start50.nativeIntro103:not([hidden]),#chapterClear105{flex-direction:row;gap:8px}
  #start50 .cinemaViewport121,#chapterClear105 .cinemaViewport121{width:min(calc(100% - 92px),calc((100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)))*4/3))}
  #start50.cinematic104 button,#start50.nativeIntro103 button,#chapterClear105 button{align-self:flex-end}
+}
+</style>
+<style id="shopLayout122">
+/* One responsive catalog. Native tabs and card art remain intact. */
+#homeMenu>#menuShopView:not([hidden]){inset:3% 4% 8%;display:flex;flex-direction:column;gap:4px;overflow:hidden;min-width:0;min-height:0;container-type:size}
+#homeMenu #menuShopView[hidden]{display:none!important}
+#menuShopView .menuTop{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px;margin:0;flex:0 0 auto;min-height:0}
+#menuShopView .menuTop h2{font-size:clamp(15px,3.2cqw,25px);line-height:1.1;min-width:0;max-width:100%;margin:0}
+#menuShopView .menuTop h2.originalLabel48{width:min(100%,calc(27px * var(--ratio48,2)));height:27px;min-width:0;max-width:100%}
+#menuShopView .shopHeaderTools122{display:flex;align-items:center;gap:8px;min-width:0}
+#menuShopView #shopBalance{font-size:clamp(11px,2cqw,16px);font-weight:800;white-space:nowrap;margin:0;line-height:1.2}
+#menuShopView .shopNav122{display:flex;gap:3px}
+#menuShopView .shopNav122 button{width:29px;height:30px;min-height:0;min-width:0;padding:0;margin:0;border:1px solid #756348;border-radius:3px;background:#eddfb8;color:#42372a;font:bold 24px/1 system-ui;box-shadow:none}
+#menuShopView .shopNav122 button:disabled{opacity:.32}
+#menuShopView #shopReturn{width:clamp(55px,12cqw,105px);height:clamp(32px,10cqh,48px);min-height:0!important;min-width:0!important;margin:0;padding:0;font-size:12px}
+#menuShopView #shopTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));flex:0 0 auto;align-items:center;gap:4px;margin:0;padding:0;overflow:visible}
+#menuShopView #shopTabs button{width:100%;height:clamp(32px,12cqh,58px);min-height:0!important;min-width:0;max-width:none;margin:0;padding:2px;transform:none!important;font-size:clamp(10px,1.8cqw,14px);line-height:1.1;overflow:hidden}
+#menuShopView #shopTabs button.uiOriginal{background-size:contain!important;opacity:.72;filter:none;outline:none}
+#menuShopView #shopTabs button[aria-selected=true]{opacity:1;filter:none;outline:none!important;box-shadow:inset 0 -3px #627443!important}
+#menuShopView #shopTabs button:focus-visible,#menuShopView button:focus-visible,#shopPreview110 button:focus-visible{outline:2px dashed #493a29!important;outline-offset:-2px}
+#homeMenu #menuShopView #shopPanel{flex:1 1 0;display:flex!important;flex-direction:column;min-height:0;min-width:0;padding:0!important;border:1px solid #8c795a;border-radius:3px;box-shadow:none;background:#f8eecf80;overflow:hidden}
+#menuShopView #shopGrid{display:flex;flex:1 1 0;min-width:0;min-height:0;align-items:center;gap:8px;padding:5px;overflow:auto;overscroll-behavior:contain;scroll-snap-type:x proximity;scroll-padding:5px;scrollbar-width:thin;margin:0}
+#menuShopView #shopGrid .catalogRef110{flex:0 0 clamp(260px,57cqw,450px);width:clamp(260px,57cqw,450px);height:auto;min-height:172px;max-height:none;aspect-ratio:190/118;display:grid;grid-template-columns:minmax(0,1fr) minmax(84px,30%);grid-template-rows:auto minmax(0,1fr) auto;align-items:center;gap:4px 8px;padding:clamp(8px,2cqw,16px);overflow:visible;box-sizing:border-box;scroll-snap-align:start;box-shadow:none!important;background-size:100% 100%!important}
+#menuShopView #shopGrid .catalogRef110 h3{grid-column:1;grid-row:1;text-align:center;font-size:clamp(12px,2.3cqw,18px);min-height:0;height:auto;line-height:1.13;margin:0;overflow-wrap:anywhere}
+#menuShopView #shopGrid .catalogRef110 h3.originalLabel48{height:clamp(20px,6cqh,34px);width:100%;min-height:0;max-width:100%;background-size:contain!important;background-position:center}
+#menuShopView #shopGrid .catalogRef110>.catalogIcon110,#menuShopView #shopGrid .catalogRef110>.missing46{grid-column:1;grid-row:2;display:block;width:100%;height:100%;max-height:100%;min-height:0;object-fit:contain;margin:0}
+#menuShopView #shopGrid .catalogRef110>.description110{grid-column:1;grid-row:3;font-size:clamp(10px,1.7cqw,14px);line-height:1.18;overflow-wrap:anywhere;margin:0;text-align:center}
+#menuShopView #shopGrid .catalogActions110{grid-column:2;grid-row:1/-1;align-self:center;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-width:0;min-height:0;width:100%;overflow:visible}
+#menuShopView #shopGrid .catalogPrice110{font-size:clamp(12px,2.2cqw,18px);line-height:1;max-width:100%;font-variant-numeric:tabular-nums}
+#menuShopView #shopGrid .catalogPrice110[hidden]{display:none!important}
+#menuShopView #shopGrid .catalogPrice110 img{width:16px;height:16px;object-fit:contain;margin:0}
+#menuShopView #shopGrid .filmPreview110{width:clamp(40px,8cqw,60px);height:clamp(40px,8cqw,60px);min-height:0;max-width:100%;aspect-ratio:1;flex:none}
+#menuShopView #shopGrid .filmPreview110::after{top:30%;left:35%;border-top:9px solid transparent;border-bottom:9px solid transparent;border-left:15px solid #39a5d1}
+#menuShopView #shopGrid .catalogStars110{height:16px;max-width:76px;gap:2px;flex:none}
+#menuShopView #shopGrid .catalogStars110 img{width:16px;height:16px;max-height:16px;object-fit:contain;margin:0}
+#menuShopView #shopGrid .catalogActions110 button.purchase110{width:100%;height:clamp(37px,10cqh,56px);min-height:0!important;max-height:none;flex:none}
+#menuShopView #shopGrid .catalogActions110 button.purchaseState122{min-height:26px;padding:3px;font-size:11px;line-height:1.1;background:#eee5ce;color:#625943;border:1px solid #b1a388}
+#menuShopView #shopGrid .catalogActions110 .owned110{font-size:clamp(10px,1.6cqw,12px);line-height:1.15;margin:0;overflow-wrap:anywhere;max-width:100%}
+#menuShopView #shopStatus{flex:none;margin:0;padding:2px 6px;font-size:11px;line-height:1.2;text-align:center;max-height:30px;overflow:auto}
+#menuShopView #shopStatus:empty{display:none}
+#menuShopView #shopGrid .workshop46{display:none}
+#shopPreview110{inset:3% 4% 8%;container-type:size;display:flex;gap:4px;padding:8px;overflow:auto;box-shadow:0 0 0 100cqw #29241b88}
+#shopPreview110 .previewHeader110{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;flex:none}
+#shopPreview110 .previewHeader110 strong{min-width:0;max-width:100%;font-size:clamp(14px,3cqw,23px);line-height:1.1}
+#shopPreview110 .previewHeader110 .originalLabel48{height:clamp(24px,8cqh,42px);width:100%;background-size:contain}
+#shopPreview110 .previewClose110{width:clamp(56px,13cqw,100px);height:clamp(34px,10cqh,46px);min-height:0}
+#shopPreview110 .tierPreview47{display:flex;flex:none;gap:4px;width:min(100%,420px);margin:0;min-height:0}
+#shopPreview110 .tierPreview47 button{height:clamp(40px,13cqh,65px);min-height:0;flex:1;min-width:0;display:grid;grid-template-rows:minmax(0,1fr) auto;line-height:1.1;margin:0;padding:3px;font-size:11px}
+#shopPreview110 .tierPreview47 button[aria-pressed=true]{outline:2px solid #547345;outline-offset:-2px;background:#e8d9a7}
+#shopPreview110 .tierPreview47 button img{width:100%;height:100%;object-fit:contain;min-height:0;max-height:none;margin:0}
+#shopPreview110 .nativePreview109{width:100%;flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:0;margin:0}
+#shopPreview110 .nativePreview109 canvas{width:min(100%,calc(48cqh * 640/312));height:auto;max-height:none;aspect-ratio:640/312;object-fit:contain;flex:none;border:1px solid #aa9677}
+#shopPreview110 .playPreview52{width:clamp(100px,28cqw,150px);height:36px;min-height:36px;flex:none;font-size:12px;margin:0}
+#shopPreview110 small{font-size:11px;line-height:1.18;text-align:center}
+@media(orientation:portrait){
+ #homeMenu>#menuShopView:not([hidden]){inset:3% 4% 8%;gap:6px}
+ #menuShopView .menuTop{grid-template-columns:minmax(0,1fr) auto;gap:4px}
+ #menuShopView .shopHeaderTools122{grid-row:2;grid-column:1/-1;justify-content:space-between}
+ #menuShopView .shopNav122 button{width:36px;height:32px}
+ #menuShopView #shopReturn{width:70px;height:38px}
+ #menuShopView #shopTabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+ #menuShopView #shopTabs button{height:40px}
+ #menuShopView #shopGrid{flex-direction:column;align-items:stretch;justify-content:flex-start;scroll-snap-type:y proximity;padding:6px;gap:8px;overflow-x:hidden;overflow-y:auto}
+ #menuShopView #shopGrid .catalogRef110{width:100%;flex:0 0 auto;height:auto;min-height:180px;aspect-ratio:190/118;grid-template-columns:minmax(0,1fr) minmax(82px,32%);padding:10px;gap:4px 8px}
+ #menuShopView #shopGrid .catalogRef110>.description110{font-size:12px}
+ #menuShopView #shopGrid .catalogActions110 button.purchase110{height:44px}
+ #menuShopView #shopGrid .filmPreview110{width:44px;height:44px}
+ #shopPreview110 .nativePreview109{justify-content:flex-start}
+ #shopPreview110 .nativePreview109 canvas{width:100%;max-height:none}
+}
+@media(orientation:landscape) and (max-height:400px){
+ #menuShopView #shopGrid{align-items:flex-start}
+ #menuShopView #shopGrid .catalogRef110{flex-basis:clamp(260px,49cqw,350px);width:clamp(260px,49cqw,350px);min-height:158px;aspect-ratio:190/118;padding:8px}
+ #menuShopView #shopGrid .filmPreview110{width:37px;height:37px}
+ #menuShopView #shopGrid .catalogStars110,#menuShopView #shopGrid .catalogStars110 img{height:13px}
+ #shopPreview110 .nativePreview109 canvas{width:min(100%,calc(40cqh * 640/312))}
 }
 </style>
 </body></html>
