@@ -1949,7 +1949,7 @@ body.survival51.in-game #hudPause:not([hidden]){display:block}body.survival51.in
 <style id="menuScaling107">
 /* Original notebook: 1024x512. One consistent stage, not independent viewport-scaled elements. */
 body:not(.in-game):not(.lab-open) main{width:100%;max-width:none;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:8px;box-sizing:border-box}
-body:not(.in-game):not(.lab-open) #homeMenu{width:min(1024px,calc(100vw - 16px),calc((100dvh - 16px)*2));height:auto;aspect-ratio:2/1;min-height:0;max-height:calc(100dvh - 16px);padding:0;border:0;box-shadow:none;container-type:size;overflow:hidden;flex:none;background-size:100% 100%;margin:0}
+body:not(.in-game):not(.lab-open) #homeMenu{padding:0;border:0;box-shadow:none;container-type:size;overflow:hidden;flex:none;background-size:100% 100%;margin:0}
 #homeMenu.original-notebook,#homeMenu.hostedNotebook{background-position:center;background-repeat:no-repeat}
 #homeMenu>#menuHome,#homeMenu>#menuCampaign,#homeMenu>#menuEquipment,#homeMenu>#menuShopView,#homeMenu>#menuSettingsPanel{position:absolute;inset:4% 4% 11%;width:auto;max-width:none;height:auto;min-height:0;margin:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;box-sizing:border-box}
 #homeMenu .menuTop{display:flex;flex-wrap:nowrap;align-items:center;gap:1.2cqw;margin:0;padding:0 0 .7cqw;min-height:0;border-bottom-width:1px;flex-shrink:0}
@@ -1996,7 +1996,7 @@ body:not(.in-game):not(.lab-open) #homeMenu{width:min(1024px,calc(100vw - 16px),
 #shopGrid .catalog46>img{height:12cqh;max-height:none}
 /* Portrait intentionally reflows rather than stretching the landscape artwork. */
 @media(orientation:portrait){
- body:not(.in-game):not(.lab-open) #homeMenu{width:calc(100vw - 16px);height:min(calc(100dvh - 16px),740px);aspect-ratio:auto;max-height:none;background-size:auto 100%;background-position:center}
+ body:not(.in-game):not(.lab-open) #homeMenu{background-size:auto 100%;background-position:center}
  #homeMenu>#menuHome,#homeMenu>#menuCampaign,#homeMenu>#menuEquipment,#homeMenu>#menuShopView,#homeMenu>#menuSettingsPanel{inset:3% 4% 8%;overflow-y:auto}
  #homeMenu #menuHome .menuHero{display:flex;flex-direction:column;justify-content:center;gap:2cqh}
  #homeMenu #title50,#homeMenu #title50:has(.titleNative103){width:90cqw;max-height:44cqh}
@@ -2147,7 +2147,7 @@ body:not(.in-game):not(.lab-open) #homeMenu{width:min(1024px,calc(100vw - 16px),
 /* Home is a mode-selection screen, not the 4:3 title cinematic. Keep the
    notebook at native proportions and lay out its interactive artwork separately. */
 body:not(.in-game):not(.lab-open) main{padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
-body:not(.in-game):not(.lab-open) #homeMenu{width:min(1024px,100%,calc((100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)))*2));max-width:100%}
+
 #homeMenu>#menuHome{inset:4% 4% 11%;overflow:visible}
 #homeMenu #menuHome .menuHero{position:relative;width:100%;height:100%;display:grid;grid-template-columns:minmax(0,55fr) minmax(0,45fr);grid-template-rows:minmax(0,1fr);align-items:center;gap:0;min-height:0}
 #homeMenu #menuHome .menuBrand{display:grid;place-items:center;min-width:0;width:100%;height:100%;padding:0 5%}
@@ -2175,7 +2175,7 @@ body:not(.in-game):not(.lab-open) #homeMenu{width:min(1024px,100%,calc((100dvh -
 #homeMenu #menuHome #survivalRecordPanel51[hidden],#homeMenu #menuHome #homeChance78[hidden]{display:none!important}
 #homeMenu #menuHome #survivalRecordPanel51 button,#homeMenu #menuHome #homeChance78 button{min-height:44px}
 @media(orientation:portrait){
- body:not(.in-game):not(.lab-open) #homeMenu{width:min(100%,520px);height:min(calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom))),740px);aspect-ratio:auto}
+ 
  #homeMenu>#menuHome{inset:4% 6% 9%}
  #homeMenu #menuHome .menuHero{grid-template-columns:minmax(0,1fr);grid-template-rows:44% 56%;align-items:center}
  #homeMenu #menuHome .menuBrand{padding:0 3%;align-self:stretch}
@@ -2647,7 +2647,7 @@ body.in-game.touch-enabled.joystick-controls #matchStage #hudWeapons63{left:50%;
 </style>
 <style id="titleAndResults136">
 /* The opening and home are the same 4:3 stage. The notebook menus still use 2:1. */
-body:not(.in-game):not(.lab-open) #homeMenu:has(#menuHome:not([hidden]).cinematicHome136){width:min(1024px,calc(100vw - 16px),calc((100dvh - 16px)*4/3));height:auto;aspect-ratio:4/3;max-height:calc(100dvh - 16px);background:#f3ead5!important}
+body:not(.in-game):not(.lab-open) #homeMenu:has(#menuHome:not([hidden]).cinematicHome136){background:#f3ead5!important}
 #homeMenu #menuHome.cinematicHome136{inset:0;overflow:hidden;isolation:isolate;background:#f3ead5}
 #menuHome .titleHome136{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;z-index:-1}
 #homeMenu #menuHome.cinematicHome136 .menuHero{position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0;overflow:visible}
@@ -2665,7 +2665,7 @@ body:not(.in-game):not(.lab-open) #homeMenu:has(#menuHome:not([hidden]).cinemati
 #titleIntro120{padding:8px!important;display:grid;place-items:center}
 #titleIntro120 .titleViewport120{width:min(1024px,calc(100vw - 16px),calc((100dvh - 16px)*4/3));height:auto;aspect-ratio:4/3;max-height:none}
 #titleIntro120 .titleSkip120{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));align-self:auto;z-index:2}
-@media(orientation:portrait){body:not(.in-game):not(.lab-open) #homeMenu:has(#menuHome:not([hidden]).cinematicHome136){height:auto;max-height:calc(100dvh - 16px)}#homeMenu #menuHome.cinematicHome136 .menuHero{gap:0}}
+@media(orientation:portrait){#homeMenu #menuHome.cinematicHome136 .menuHero{gap:0}}
 /* Preserve the native paper and buttons, using the same normalized positions
    for success and failure, and contain the stamp animation within the sheet. */
 #matchPause #pausePaper{width:min(100%,calc((100cqh - 12px)*587/589),480px);aspect-ratio:587/589}
@@ -2686,7 +2686,7 @@ body.survival51 #runResult #resultStats{left:15%;width:70%}
 </style><style id="equipCentered137">
 /* A single, undistorted 510:335 native equipment paper, centered in a
    4:3 stage. Section positions are registered to the original artwork. */
-body:not(.in-game):not(.lab-open) #homeMenu:has(#menuEquipment:not([hidden])){width:min(1024px,calc(100vw - 16px),calc((100dvh - 16px)*4/3));height:auto;aspect-ratio:4/3;max-height:calc(100dvh - 16px)}
+
 #homeMenu>#menuEquipment:not([hidden]){inset:2% 3% 3%;display:grid;grid-template-rows:minmax(26px,8%) minmax(0,1fr);align-items:center;justify-items:center;gap:3px;container-type:size}
 #homeMenu #menuEquipment #equipSheet73{width:min(100%,calc((100cqh - max(26px,8cqh) - 3px)*510/335));height:auto;aspect-ratio:510/335;justify-self:center;align-self:center;max-height:none;background:#eee3c6!important}
 #homeMenu #menuEquipment.paper73 #equipSheet73{background:var(--sheet73) center/100% 100% no-repeat!important}
@@ -2705,7 +2705,7 @@ body:not(.in-game):not(.lab-open) #homeMenu:has(#menuEquipment:not([hidden])){wi
 #menuEquipment #equipSheet73 #equipShop{left:8%;right:auto}
 #menuEquipment #equipSheet73 #equipStart{right:7%;left:auto}
 @media(orientation:portrait){
- body:not(.in-game):not(.lab-open) #homeMenu:has(#menuEquipment:not([hidden])){width:calc(100vw - 16px);height:min(calc(100dvh - 16px),740px);aspect-ratio:auto}
+ 
  #homeMenu>#menuEquipment:not([hidden]){inset:3% 4% 4%;display:flex;align-items:center;justify-content:flex-start;overflow-y:auto;container-type:inline-size;gap:6px}
  #homeMenu #menuEquipment #equipSheet73,#homeMenu #menuEquipment.paper73 #equipSheet73{width:100%;height:auto;aspect-ratio:auto;min-height:0;flex:none;align-self:center;background:#eee3c6!important}
  #homeMenu #menuEquipment #equipSheet73 .equip-grid{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto;gap:8px}
@@ -2768,5 +2768,45 @@ body:not(.in-game):not(.lab-open) #homeMenu:has(#menuHome:not([hidden]).cinemati
 #settingsPaper .settingRow #settingsMusic:disabled{width:auto;flex:0 1 43%;font-size:clamp(10px,2.6cqw,14px);white-space:normal}
 #settingsPaper .settingRow button.settingIcon141:focus-visible{outline:2px dashed #67583d;outline-offset:2px}
 @media(forced-colors:active){#settingsPaper .settingRow button.settingIcon141.uiOriginal{background:none!important;color:ButtonText!important;border:1px solid ButtonText!important}}
-</style></body></html>
+</style><style id="menuWindowLock142">
+/* MENU WINDOW CONTRACT: sole normal-menu shell sizing rule.
+   Desktop/landscape matches Title and Equipment at 4:3.
+   Portrait preserves Equipment's readable tall layout. Menus reflow/scroll
+   inside this shell; never change the outer window based on the active view. */
+body:not(.in-game):not(.lab-open) #homeMenu{
+ --menu-available-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));
+ width:min(1024px,100%,calc(var(--menu-available-height)*4/3));
+ height:auto;
+ aspect-ratio:4/3;
+ min-width:0;
+ max-width:100%;
+ min-height:0;
+ max-height:var(--menu-available-height);
+ box-sizing:border-box;
+ flex:none;
+ container-type:size;
+ overflow:hidden;
+ background-size:100% 100%;
+}
+@media(orientation:portrait){
+ body:not(.in-game):not(.lab-open) #homeMenu{
+  width:min(100%,520px);
+  height:min(var(--menu-available-height),740px);
+  aspect-ratio:auto;
+  max-height:var(--menu-available-height);
+ }
+ /* Keep the 4:3 artwork and hit targets registered together, centered
+    inside the shared portrait window. */
+ #homeMenu #menuHome.cinematicHome136{
+  inset:50% 0 auto;
+  width:100%;
+  height:auto;
+  aspect-ratio:4/3;
+  transform:translateY(-50%);
+  overflow:visible;
+ }
+ #homeMenu #menuHome.cinematicHome136 .titleHome136{width:100%;height:100%;object-fit:contain}
+}
+</style>
+</body></html>
 
