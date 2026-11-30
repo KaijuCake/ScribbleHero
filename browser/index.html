@@ -2653,5 +2653,39 @@ body:not(.in-game):not(.lab-open) #homeMenu:has(#menuHome:not([hidden]).cinemati
 #runResult #resultPaper .matchActions{left:12%;right:12%;bottom:8%;height:14%;gap:6%}
 body.survival51 #runResult #resultHero{display:none!important}
 body.survival51 #runResult #resultStats{left:15%;width:70%}
-</style></body></html>
+</style><style id="equipCentered137">
+/* A single, undistorted 510:335 native equipment paper, centered in a
+   4:3 stage. Section positions are registered to the original artwork. */
+body:not(.in-game):not(.lab-open) #homeMenu:has(#menuEquipment:not([hidden])){width:min(1024px,calc(100vw - 16px),calc((100dvh - 16px)*4/3));height:auto;aspect-ratio:4/3;max-height:calc(100dvh - 16px)}
+#homeMenu>#menuEquipment:not([hidden]){inset:2% 3% 3%;display:grid;grid-template-rows:minmax(26px,8%) minmax(0,1fr);align-items:center;justify-items:center;gap:3px;container-type:size}
+#homeMenu #menuEquipment #equipSheet73{width:min(100%,calc((100cqh - max(26px,8cqh) - 3px)*510/335));height:auto;aspect-ratio:510/335;justify-self:center;align-self:center;max-height:none;background:#eee3c6!important}
+#homeMenu #menuEquipment.paper73 #equipSheet73{background:var(--sheet73) center/100% 100% no-repeat!important}
+#equipSheet73 .equipPaperSlices135{display:none}
+#homeMenu #menuEquipment #equipSheet73 .equip-grid{inset:0;display:block}
+#homeMenu #menuEquipment #equipSheet73 article{position:absolute;display:flex;padding:0!important;margin:0!important;gap:2px}
+#homeMenu #menuEquipment #equipSheet73 article:nth-child(1){left:6.8%;top:8.8%;width:21.3%;height:72.8%}
+#homeMenu #menuEquipment #equipSheet73 article:nth-child(2){left:32.3%;top:15.2%;width:37.6%;height:74.2%}
+#homeMenu #menuEquipment #equipSheet73 article:nth-child(3){left:74.2%;top:9.6%;width:19.2%;height:70.1%}
+#equipSheet73>h2,#equipSheet73>h2.originalLabel48{top:1%;left:31%;width:39%;height:10.2%}
+#menuEquipment #equipSheet73 article h3,#menuEquipment #equipSheet73 article h3.originalLabel48{height:8%;min-height:12px;max-height:24px;margin:0 0 2px;font-size:clamp(10px,4.5cqh,20px)}
+#menuEquipment #extraSlots73{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:2px;min-height:0}
+#menuEquipment #extraSlots73 .extraSlot73{width:100%;height:100%;max-width:none;max-height:none}
+#equipSheet73 .equipActions135{display:block;padding:0}
+#menuEquipment #equipSheet73 #equipShop,#menuEquipment #equipSheet73 #equipStart{position:absolute;bottom:1.5%;width:18%;height:12%;margin:0!important}
+#menuEquipment #equipSheet73 #equipShop{left:8%;right:auto}
+#menuEquipment #equipSheet73 #equipStart{right:7%;left:auto}
+@media(orientation:portrait){
+ body:not(.in-game):not(.lab-open) #homeMenu:has(#menuEquipment:not([hidden])){width:calc(100vw - 16px);height:min(calc(100dvh - 16px),740px);aspect-ratio:auto}
+ #homeMenu>#menuEquipment:not([hidden]){inset:3% 4% 4%;display:flex;align-items:center;justify-content:flex-start;overflow-y:auto;container-type:inline-size;gap:6px}
+ #homeMenu #menuEquipment #equipSheet73,#homeMenu #menuEquipment.paper73 #equipSheet73{width:100%;height:auto;aspect-ratio:auto;min-height:0;flex:none;align-self:center;background:#eee3c6!important}
+ #homeMenu #menuEquipment #equipSheet73 .equip-grid{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto;gap:8px}
+ #homeMenu #menuEquipment #equipSheet73 article:nth-child(n){position:static;width:auto;height:auto;padding:6px!important}
+ #menuEquipment #equipSheet73 article h3,#menuEquipment #equipSheet73 article h3.originalLabel48{height:22px;max-height:none}
+ #menuEquipment #extraSlots73{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,40px);height:166px}
+ #equipSheet73>h2,#equipSheet73>h2.originalLabel48{position:static;width:100%;height:30px}
+ #equipSheet73 .equipActions135{position:static;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ #menuEquipment #equipSheet73 #equipShop,#menuEquipment #equipSheet73 #equipStart{position:static;width:100%;height:44px}
+}
+</style>
+</body></html>
 
