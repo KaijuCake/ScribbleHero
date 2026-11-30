@@ -1113,7 +1113,7 @@ function buildChance78(panel){
  if(art)chanceAnimation117(panel,state,bank,45,art.paint,ready);else ready();
 }
 document.addEventListener('keydown',e=>{const panel=$('resultChance78');if(panel.hidden)return;if(e.key==='Tab'){const buttons=[...panel.querySelectorAll('button:not(:disabled):not([hidden])')];e.preventDefault();if(buttons.length){const i=buttons.indexOf(document.activeElement);buttons[(i+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus();}return;}if(!panel.contains(e.target)||e.key==='Escape'||commands.has(e.code)){if(!['Enter',' '].includes(e.key)||!panel.contains(e.target))e.preventDefault();e.stopImmediatePropagation();}},true);
-function refreshMatchArt(){sceneBackdrop145($('runResult'),arena);const u=visuals?.matchUI;for(const [id,key] of [['hudPause','pause'],['resultRetry','replay'],['resultHome','menu'],['resultNext','next'],['pauseResume','resume'],['pauseRetry','replay'],['pauseMenu','menu']])matchButton(id,u?.[key]);for(const [id,key] of [['resultPaper','panel'],['pausePaper','dialog']]){const node=$(id),im=u?.[key];node.classList.toggle('hasPanel',!!im);if(im)node.style.setProperty('--match-panel','url("'+im.src+'")');else node.style.removeProperty('--match-panel');}const win=arena.campaign?.done,stamp=arena.survival51?survivalArt51?.results:u?.[win?'complete':'failed'];matchImage('resultStamp',stamp);matchImage('resultHero',u?.[win?'successHero':'failedHero']);$('resultTitle').classList.toggle('hasMatchArt',!!stamp);}
+function refreshMatchArt(){const titleButton=document.querySelector('#titleIntro120 .titleSkip120');if(titleButton)syncTitleContinue146(titleButton);sceneBackdrop145($('runResult'),arena);const u=visuals?.matchUI;for(const [id,key] of [['hudPause','pause'],['resultRetry','replay'],['resultHome','menu'],['resultNext','next'],['pauseResume','resume'],['pauseRetry','replay'],['pauseMenu','menu']])matchButton(id,u?.[key]);for(const [id,key] of [['resultPaper','panel'],['pausePaper','dialog']]){const node=$(id),im=u?.[key];node.classList.toggle('hasPanel',!!im);if(im)node.style.setProperty('--match-panel','url("'+im.src+'")');else node.style.removeProperty('--match-panel');}const win=arena.campaign?.done,stamp=arena.survival51?survivalArt51?.results:u?.[win?'complete':'failed'];matchImage('resultStamp',stamp);matchImage('resultHero',u?.[win?'successHero':'failedHero']);$('resultTitle').classList.toggle('hasMatchArt',!!stamp);}
 function hudIcon63(i,tier=1){const key=weaponKey71(i),a=iconFamily128(key);return (a==='bfg'?visuals?.weaponUI69?.bfg:visuals?.weaponUI69?.[a]?.[clamp(tier||1,1,3)-1])||weaponIcon73(key,tier)||visuals?.art?.icons?.[i];}
 function powerIcon69(k){return (Object.hasOwn(UTILITY77,k)?visuals?.weaponUI69?.[k]:null)||visuals?.powerUI69?.[k]||(!artDisabled()?uiArt?.[k]:null)||(k==='bazooka'?visuals?.art?.icons?.[2]:null);}
 function syncSide79(row){let b=row.querySelector('[data-side79]');const s=arena.side75;if(!s){b?.remove();return;}if(!b){b=document.createElement('button');b.type='button';b.dataset.side79='true';b.innerHTML='<img alt="" hidden><span class="weaponFallback63"></span><span class="ammo63"></span>';b.addEventListener('click',useSide79);row.append(b);}const im=sideIcon75(s.key),live=Math.ceil(s.left||0),name=SIDE75[s.key].name,disabled=!!s.used||!!arena.tomb,caption=live?live+'s':s.used?'Used':'Ready',key=[s.key,live,disabled,im?.src||''];if(b._side79?.every((v,i)=>v===key[i]))return;b._side79=key;b.disabled=disabled;b.title=name+' · '+caption;b.setAttribute('aria-label',name+' · '+caption+(live?' remaining':s.used?'':' · activate sidekick'));b.classList.toggle('powerActive69',live>0);b.classList.toggle('hasMatchArt',!!im);const img=b.firstElementChild;img.hidden=!im;if(im)img.src=im.src;else img.removeAttribute('src');b.querySelector('.weaponFallback63').textContent=name;b.querySelector('.ammo63').textContent=caption;}
@@ -1751,6 +1751,15 @@ function drawTitle129(node,groups,frame,bank){
  // Keep the native pencil in the foreground, including its original motion.
  renderLayerGroup101(groups,0,frame,0,d,titlePencilOmit129,bank);
 }
+// Reuse the exact native Continue button used by the pause screen.
+function syncTitleContinue146(button=titleIntro120?.skip){
+ if(!button)return;
+ const im=artDisabled()?null:visuals?.matchUI?.resume;
+ const src=im?.src;
+ button.classList.toggle('nativeContinue146',!!src);
+ if(src)button.style.setProperty('--continue146','url("'+src+'")');
+ else button.style.removeProperty('--continue146');
+}
 function paintTitleWaiting120(){
  const state=titleIntro120;if(!state||state.phase!=='waiting')return;
  if(art50?.titleGray&&state.waitArt!==art50.titleGray){
@@ -1797,9 +1806,9 @@ function startTitle103(){
   const opening=document.createElement('div');opening.id='titleIntro120';opening.setAttribute('role','dialog');opening.setAttribute('aria-modal','true');opening.setAttribute('aria-label','Scribble Hero opening animation');
   const viewport=document.createElement('div');viewport.className='titleViewport120';
   const wait=document.createElement('div');wait.className='titleWait120';wait.textContent='Scribble Hero';viewport.append(wait);
-  const skip=document.createElement('button');skip.type='button';skip.className='titleSkip120';skip.textContent='Skip';skip.setAttribute('aria-label','Skip opening animation');
+  const skip=document.createElement('button');skip.type='button';skip.className='titleSkip120';skip.textContent='Continue';skip.setAttribute('aria-label','Continue to main menu');
   opening.append(viewport,skip);(document.fullscreenElement||document.body).append(opening);titleHero120.inert=true;titleMenu120.classList.add('titleOpening120');
-  state={overlay:opening,viewport,wait,skip,phase:'waiting',timeout:0};titleIntro120=state;
+  state={overlay:opening,viewport,wait,skip,phase:'waiting',timeout:0};titleIntro120=state;syncTitleContinue146(skip);
   skip.onclick=()=>{finishTitle120(false);$('menuStory').focus({preventScroll:true});};
   opening.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();skip.click();}});
   // Bound the loading gate. A slow/missing pack never leaves the menu blank.
@@ -2929,5 +2938,25 @@ body.entry50 #matchStage,body:has(#chapterClear105) #matchStage{z-index:40}
  #menuEquipment .equipTop73 #equipBalance img{width:3.8cqh;height:3.8cqh}
 }
 </style>
+<style id="controlPolish146">
+#titleIntro120 .titleSkip120.nativeContinue146{width:clamp(100px,15vw,172px);height:clamp(44px,9vh,68px);min-width:0;min-height:44px;padding:0;border:0;background:var(--continue146) center/contain no-repeat!important;box-shadow:none;color:transparent;text-shadow:none}
+#titleIntro120 .titleSkip120.nativeContinue146:focus-visible{outline:2px dashed #51442f;outline-offset:2px}
+/* Reserve extra space below descriptions instead of moving them over the sprite. */
+#menuShopView #shopGrid .catalogRef110>.description110{margin-bottom:clamp(5px,1.5cqw,8px);align-self:end}
+/* Game UI should behave like a game, not a selectable document. Keep editable
+   settings and backup fields usable and preserve native click/scroll behavior. */
+body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button,button *,[role="button"],[role="button"] *,a,a *,canvas,img{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+img,canvas,button,a{-webkit-user-drag:none}
+input,textarea,[contenteditable]:not([contenteditable="false"]),[contenteditable]:not([contenteditable="false"]) *{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
+</style>
+<script>
+(function(){
+ function editable146(target){return !!target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])');}
+ for(const type of ['contextmenu','selectstart','dragstart']){
+  document.addEventListener(type,e=>{if(!editable146(e.target))e.preventDefault();},true);
+ }
+})();
+</script>
 </body></html>
 
