@@ -460,8 +460,8 @@ function collectLoot78(g){
 // Native damage and clock values recovered from weapon routines. Browser movement, projectile velocity and geometry remain approximate.
 function nativeDamage81(e,damage){return (e.native82?e.native82.boss:e.style===5)?Math.min(2,damage):damage;}
 function nativeGun81(slot,tier=1,bfg=false){const t=clamp(tier,1,3)-1,base=WEAPONS[slot];if(slot===0)return {...base,ticks:[12,10,8][t],interval:[12,10,8][t]/60,lanes:[[10],[-5,10],[0,10,20]][t]};if(slot===1){const slopes=[0,-.1,.1,-.05,.05,-.2,.2,-.3,0,.3].slice(0,bfg?5:[3,5,10][t]);return {...base,ticks:15,interval:15/60,spread:slopes.map(Math.atan)};}if(slot===3)return {...base,ticks:1,phaseStep:[.2,.3,.4][t],phaseGate:t===2?0:-.3,range:[500,500,800][t],radius:[15,15,20][t]};if(slot===4)return {...base,ticks:[35,27,19][t],interval:[35,27,19][t]/60,chainHits:[4,6,12][t],chainRange:[140,180,240][t]};return base;}
-function fireComponent81(g,h,aim,event){const {slot,tier,bfg}=event,gun=nativeGun81(slot,tier,bfg),m=muzzle(h,aim,gun);if(!m)return false;if(slot===3){g.fireBeam(h,m,gun);return true;}if(slot===4){g.fireLightning(h,m,gun);return true;}const angle=Math.atan2(m.uy,m.ux),d=Math.hypot(m.x-h.x,m.y-h.y),lanes=gun.lanes||[0];for(const lane of lanes)for(const offset of gun.spread){const ux=Math.cos(angle+offset),uy=Math.sin(angle+offset),x=h.x-m.uy*lane,y=h.y+m.ux*lane;g.bullets.push({x:x+ux*d,y:y+uy*d,originX:x,originY:y,vx:ux*gun.speed,vy:uy*gun.speed,ttl:gun.ttl,damage:gun.damage+(event.extra||0),weapon:slot,native81:true,large115:boostActive115(g,'missile')?1+boostTier116(g,'missile'):0});}return true;}
-function firePrimary81(g,h,aim,fire){g.attacks81=[];g.lastShotAudio=null;const bfg=g.weapon===BFG76;for(const slot of (bfg?[0,1,3,4]:[g.weapon])){if(![0,1,3,4].includes(slot))continue;const tier=bfg?3:(g.weaponTiers55?.[weaponKey71(slot)]||1),gun=nativeGun81(slot,tier,bfg),clock=g.clocks81[slot]??(g.clocks81[slot]={left:0,phase:0,active:false});if(slot!==3)clock.left=Math.max(0,clock.left-1);if(!fire)continue;let audible=true;if(slot===3){clock.phase=(clock.phase+gun.phaseStep)%(2*Math.PI);const active=Math.cos(clock.phase)>=gun.phaseGate;audible=active&&!clock.active;clock.active=active;if(!active)continue;}else if(clock.left>0)continue;const event={slot,tier,bfg,extra:slot===0&&!bfg&&g.loadout?.id==='power'?.5*g.loadout.tier:0};if(!fireComponent81(g,h,aim,event))continue;if(slot!==3)clock.left=Math.max(1,Math.round(gun.ticks*(slot===0&&!bfg&&g.loadout?.id==='rapid'?1-.08*g.loadout.tier:1)));g.shots++;g.lastShot=g.elapsed;g.attacks81.push(event);if(audible)g.lastShotAudio=gun.audio;}}
+function fireComponent81(g,h,aim,event){const {slot,tier,bfg}=event,gun=nativeGun81(slot,tier,bfg),m=muzzle(h,aim,gun),large=event.large115??(boostActive115(g,'missile')?1+boostTier116(g,'missile'):0);if(!m)return false;if(slot===3){g.fireBeam(h,m,gun);return true;}if(slot===4){g.fireLightning(h,m,gun);return true;}const angle=Math.atan2(m.uy,m.ux),d=Math.hypot(m.x-h.x,m.y-h.y),lanes=gun.lanes||[0];for(const lane of lanes)for(const offset of gun.spread){const ux=Math.cos(angle+offset),uy=Math.sin(angle+offset),x=h.x-m.uy*lane,y=h.y+m.ux*lane;g.bullets.push({x:x+ux*d,y:y+uy*d,originX:x,originY:y,vx:ux*gun.speed,vy:uy*gun.speed,ttl:gun.ttl,damage:(slot===0&&large?4:gun.damage)+(event.extra||0),weapon:slot,native81:true,large115:large});}return true;}
+function firePrimary81(g,h,aim,fire){g.attacks81=[];g.lastShotAudio=null;const bfg=g.weapon===BFG76;for(const slot of (bfg?[0,1,3,4]:[g.weapon])){if(![0,1,3,4].includes(slot))continue;const tier=bfg?3:(g.weaponTiers55?.[weaponKey71(slot)]||1),gun=nativeGun81(slot,tier,bfg),clock=g.clocks81[slot]??(g.clocks81[slot]={left:0,phase:0,active:false});if(slot!==3)clock.left=Math.max(0,clock.left-1);if(!fire)continue;let audible=true;if(slot===3){clock.phase=(clock.phase+gun.phaseStep)%(2*Math.PI);const active=Math.cos(clock.phase)>=gun.phaseGate;audible=active&&!clock.active;clock.active=active;if(!active)continue;}else if(clock.left>0)continue;const event={slot,tier,bfg,large115:boostActive115(g,'missile')?1+boostTier116(g,'missile'):0,extra:slot===0&&!bfg&&g.loadout?.id==='power'?.5*g.loadout.tier:0};if(!fireComponent81(g,h,aim,event))continue;if(slot!==3)clock.left=Math.max(1,Math.round(gun.ticks*(slot===0&&!bfg&&g.loadout?.id==='rapid'?1-.08*g.loadout.tier:1)));g.shots++;g.lastShot=g.elapsed;g.attacks81.push(event);if(audible)g.lastShotAudio=gun.audio;}}
 function advanceChains81(g){const due=g.chains81.filter(c=>c.at<=g.elapsed+1e-8);g.chains81=g.chains81.filter(c=>c.at>g.elapsed+1e-8);for(const c of due){let next=null,best=Infinity;for(const e of g.enemies){const dx=e.x-c.x,dy=e.y-c.y,d=dx*dx+dy*dy;if(targetable84(e)&&Math.abs(dx)<=c.range&&Math.abs(dy)<=c.range&&d>25&&d<best){best=d;next=e;}}if(next){g.effect({kind:'lightning',x:c.x,y:c.y,nx:next.x,ny:next.y,ttl:.19,maxTTL:.19});g.damageEnemy(next,nativeDamage81(next,5),1,0);if(c.left>1)g.chains81.push({x:next.x,y:next.y,left:c.left-1,range:c.range,at:g.elapsed+10/60});}}}
 function launchBazooka64(g,h,aim,echo=false){const gun=WEAPONS[BAZOOKA64],m=muzzle(h,aim,gun);if(!m)return false;if(!echo){g.lastBazookaShot114=g.elapsed;g.bazookaAim114={x:aim.x,y:aim.y};}const d=Math.hypot(m.x-h.x,m.y-h.y);g.bullets.push({x:m.x,y:m.y,originX:m.x,originY:m.y,vx:m.ux*gun.speed,vy:m.uy*gun.speed,ttl:gun.ttl,damage:gun.damage,weapon:BAZOOKA64,remaining:Math.max(0,Math.min(gun.speed*gun.ttl,Math.hypot(aim.x-h.x,aim.y-h.y),rayLimit(h.x,h.y,m.ux,m.uy))-d)});return true;}
 class Arena {
@@ -573,7 +573,7 @@ function boostDescription116(key,tier){
  const t=clamp(tier||0,0,3),field=BOOST_FIELD116[key];
  if(field==='bomb')return 'Bomb radius: '+(105+25*t);
  if(field==='magnet')return 'Coin magnet: '+(9+2*t)+'s · range '+(190+40*t);
- if(field==='missile')return 'Larger projectiles: '+(7+2*t)+'s · '+Math.round((1.75+.25*t)*100)+'% size';
+ if(field==='missile')return 'Larger projectiles: '+(7+2*t)+'s · '+Math.round((1.75+.25*t)*100)+'% size · Blastinator damage 4';
  if(field==='time')return 'Slow enemies and hostile shots for '+(7+2*t)+'s';
  if(field==='shield')return 'Damage protection for '+(7+2*t)+'s';
  return '';
@@ -889,8 +889,73 @@ function openEquipment(id){if(!unlocked(id))return;equipSurvival69=false;selecte
 $('equipWeapon').onchange=()=>{const n=Number($('equipWeapon').value);if(PRIMARY64.includes(n)&&ownsWeapon80(n)){progress.economy.recovery73.weapon=n;persistProgress();refreshEquipment();}};$('equipBack').onclick=()=>{setMenuView(equipSurvival69?'home':'campaign');equipSurvival69=false;};$('equipShop').onclick=()=>jumpPanel('shopPanel');$('equipStart').onclick=()=>equipSurvival69?launchMenuMode('freeArena'):startLocalLevel(selectedPage);$('menuClassic').textContent='Controls: '+(classicPreference?'Drag to move / auto-fire':'Joystick / auto-fire');$('menuClassic').onclick=()=>{classicPreference=!classicPreference;try{localStorage.setItem('paperwars.classic',classicPreference?'1':'0');}catch{}$('menuClassic').textContent='Controls: '+(classicPreference?'Drag to move / auto-fire':'Joystick / auto-fire');};$('menuLab').onclick=()=>{document.body.classList.toggle('lab-open');$('menuLab').textContent=document.body.classList.contains('lab-open')?'Hide developer tools':'Developer tools';};
 function matchImage(id,image){const node=$(id);node.hidden=!image;if(image)node.src=image.src;else node.removeAttribute('src');}
 function matchButton(id,image){const node=$(id),img=node.querySelector('img');img.hidden=!image;node.classList.toggle('hasMatchArt',!!image);if(image)img.src=image.src;else img.removeAttribute('src');}
-function refreshChance78(){const q=progress.economy.chance78,open=$('openChance78');open.hidden=!q.pending.length;open.textContent='Chance rewards ('+q.pending.length+')';const result=$('resultChance78'),home=$('homeChance78');if(!q.pending.length){result.hidden=true;home.hidden=true;return;}if(!home.hidden)buildChance78(home);if(!result.hidden)buildChance78(result);}
-function buildChance78(panel){const item=progress.economy.chance78.pending[0];panel.replaceChildren();if(!item){panel.hidden=true;return;}panel.hidden=false;const heading=document.createElement('strong');heading.textContent='Chance! Choose one';panel.append(heading);const grid=document.createElement('div');grid.className='chanceGrid78';const bank=visuals?.collect78?.reward;if(bank?.length){grid.classList.add('chanceArt78');grid.style.backgroundImage='url("'+bank[0].src+'")';let start,last=-1;function animate(t){if(!grid.isConnected||panel.hidden)return;start??=t;const i=Math.floor((t-start)*12/1000)%bank.length;if(i!==last){grid.style.backgroundImage='url("'+bank[i].src+'")';last=i;}requestAnimationFrame(animate);}requestAnimationFrame(animate);}for(let i=0;i<4;i++){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Choose reward '+(i+1));b.textContent='?';b.onclick=()=>{const label=claimChance78(item.id,i);if(!label)return;panel.hidden=false;panel.replaceChildren();const text=document.createElement('strong');text.textContent=label;panel.append(text);const bank=visuals?.collect78?.unfold;if(bank?.length){const im=document.createElement('img');im.className='chanceReveal78';im.alt='';im.src=bank[0].src;panel.append(im);let start;function frame(t){if(!im.isConnected)return;start??=t;const n=Math.min(bank.length-1,Math.floor((t-start)*24/1000));im.src=bank[n].src;if(n<bank.length-1)requestAnimationFrame(frame);}requestAnimationFrame(frame);}if(progress.economy.chance78.pending.length){const next=document.createElement('button');next.textContent='Next reward';next.onclick=()=>buildChance78(panel);panel.append(next);}};grid.append(b);}panel.append(grid);}
+// Fortune Teller: maintain one presentation per token; saving a claim must
+// never rebuild the selector or erase its pending reveal.
+function refreshChance78(){
+ const q=progress.economy.chance78,open=$('openChance78');open.hidden=!q.pending.length;open.textContent='Chance rewards ('+q.pending.length+')';
+ for(const panel of [$('resultChance78'),$('homeChance78')]){
+  if(panel.hidden)continue;
+  if(panel._chance117?.phase==='claiming'||panel._chance117?.phase==='reveal')continue;
+  if(!q.pending.length){panel.hidden=true;panel._chance117=null;}
+  else if(panel._chance117?.id!==q.pending[0].id)buildChance78(panel);
+ }
+}
+function chanceArtStage117(bank,cls){
+ const stage=document.createElement('div');stage.className=cls;
+ const img=document.createElement('img');img.alt='';img.className='fortuneArt117';img.setAttribute('aria-hidden','true');
+ const maxW=Math.max(1,...bank.map(im=>im.naturalWidth||im.width)),maxH=Math.max(1,...bank.map(im=>im.naturalHeight||im.height));
+ stage.style.aspectRatio=maxW+'/'+maxH;stage.append(img);
+ function paint(n){const im=bank[n];if(!im)return;img.src=im.src;img.style.width=100*(im.naturalWidth||im.width)/maxW+'%';img.style.height=100*(im.naturalHeight||im.height)/maxH+'%';}
+ paint(0);return {stage,img,paint,maxW,maxH};
+}
+function chanceAnimation117(panel,state,bank,fps,paint,finish){
+ if(!bank?.length||matchMedia('(prefers-reduced-motion: reduce)').matches){if(bank?.length)paint(bank.length-1);finish();return;}
+ let start,last=-1;
+ function tick(now){
+  if(panel.hidden||panel._chance117!==state||!panel.isConnected)return;
+  start??=now;const n=Math.min(bank.length-1,Math.floor((now-start)*fps/1000));
+  if(n!==last){paint(n);last=n;}
+  if(n===bank.length-1)finish();else requestAnimationFrame(tick);
+ }
+ requestAnimationFrame(tick);
+}
+function buildChance78(panel){
+ const item=progress.economy.chance78.pending[0];if(!item){panel.hidden=true;panel._chance117=null;return;}
+ if(!panel.hidden&&panel._chance117?.id===item.id&&['choose','intro','claiming'].includes(panel._chance117.phase))return;
+ const state={id:item.id,phase:'intro'};panel._chance117=state;panel.replaceChildren();panel.hidden=false;
+ const heading=document.createElement('strong');heading.textContent='Chance! Choose one';panel.append(heading);
+ const bank=visuals?.collect78?.reward,art=bank?.length?chanceArtStage117(bank,'chanceGrid78 chanceArt78 fortuneGrid117'):null;
+ const grid=art?.stage||document.createElement('div');if(!art)grid.className='chanceGrid78 fortuneGrid117';
+ const picks=document.createElement('div');picks.className='fortunePicks117';grid.append(picks);panel.append(grid);
+ const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='fortuneDismiss117';dismiss.textContent='Later';dismiss.onclick=()=>{panel.hidden=true;panel._chance117=null;};panel.append(dismiss);
+ for(let i=0;i<4;i++){
+  const btn=document.createElement('button');btn.type='button';btn.setAttribute('aria-label','Choose reward '+(i+1));btn.textContent='?';btn.disabled=true;
+  btn.onclick=()=>{
+   if(panel._chance117!==state||state.phase!=='choose')return;
+   state.phase='claiming';for(const b of picks.children)b.disabled=true;
+   const prize=chancePrize78(item.seed,i),stockFull=!!prize.key&&progress.economy.powerStock69[prize.key]>=1000;
+   const label=claimChance78(item.id,i);if(!label){panel._chance117=null;buildChance78(panel);return;}
+   state.phase='reveal';panel.replaceChildren();panel.hidden=false;
+   const text=document.createElement('strong');text.textContent='Your reward';panel.append(text);
+   const reveal=visuals?.collect78?.unfold,fold=reveal?.length?chanceArtStage117(reveal,'fortuneUnfold117'):null;
+   if(fold){fold.img.classList.add('chanceReveal78');panel.append(fold.stage);}
+   const content=document.createElement('div');content.className='fortunePrize117';content.setAttribute('role','status');content.hidden=true;
+   const coin=!!prize.coins||stockFull,im=coin?(visuals?.collect78?.coin?.[0]||visuals?.matchUI?.coin||uiArt?.coin):powerIcon69(prize.key);
+   if(im){const icon=document.createElement('img');icon.alt='';icon.src=im.src;content.append(icon);}
+   const value=document.createElement('strong');value.textContent=label;content.append(value);if(fold)fold.stage.append(content);else panel.append(content);
+   const next=document.createElement('button');next.type='button';next.className='fortuneDismiss117';next.textContent=progress.economy.chance78.pending.length?'Next reward':'Continue';next.disabled=true;
+   next.onclick=()=>{panel._chance117=null;if(progress.economy.chance78.pending.length)buildChance78(panel);else panel.hidden=true;};panel.append(next);
+   const done=()=>{if(panel._chance117!==state)return;content.hidden=false;next.disabled=false;};
+   if(fold)chanceAnimation117(panel,state,reveal,24,fold.paint,done);else done();
+  };picks.append(btn);
+ }
+ const ready=()=>{
+  if(panel._chance117!==state)return;
+  if(art){art.paint(0);const im=bank[0];picks.style.width=100*(im.naturalWidth||im.width)/art.maxW+'%';picks.style.height=100*(im.naturalHeight||im.height)/art.maxH+'%';}
+  state.phase='choose';for(const b of picks.children)b.disabled=false;
+ };
+ if(art)chanceAnimation117(panel,state,bank,12,art.paint,ready);else ready();
+}
 $('openChance78').onclick=()=>{const panel=$('homeChance78');if(panel.hidden)buildChance78(panel);else panel.hidden=true;};
 function refreshMatchArt(){const u=visuals?.matchUI;for(const [id,key] of [['hudPause','pause'],['resultRetry','replay'],['resultHome','menu'],['resultNext','next'],['pauseResume','resume'],['pauseRetry','replay'],['pauseMenu','menu']])matchButton(id,u?.[key]);for(const [id,key] of [['resultPaper','panel'],['pausePaper','dialog']]){const node=$(id),im=u?.[key];node.classList.toggle('hasPanel',!!im);if(im)node.style.setProperty('--match-panel','url("'+im.src+'")');else node.style.removeProperty('--match-panel');}const win=arena.campaign?.done,stamp=arena.survival51?survivalArt51?.results:u?.[win?'complete':'failed'];matchImage('resultStamp',stamp);matchImage('resultHero',u?.[win?'successHero':'failedHero']);$('resultTitle').classList.toggle('hasMatchArt',!!stamp);}
 function hudIcon63(i,tier=1){const key=weaponKey71(i);return (key==='bfg'?visuals?.weaponUI69?.bfg:visuals?.weaponUI69?.[key]?.[clamp(tier||1,1,3)-1])||weaponIcon73(key,tier)||visuals?.art?.icons?.[i];}
@@ -1714,5 +1779,22 @@ body:not(.in-game):not(.lab-open) #homeMenu{width:min(1024px,100%,calc((100dvh -
  home.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!records.hidden){close(records);$('survivalRecords51').focus();}if(!chance.hidden){close(chance);$('openChance78').focus();}}});
  const button=document.createElement('button');button.type='button';button.textContent='Close';button.setAttribute('aria-label','Close survival high scores');button.style.cssText='margin:4px auto;min-height:44px';button.onclick=()=>{close(records);$('survivalRecords51').focus();};records.append(button);
 })();</script>
+<style id="fortuneTeller117">
+#homeChance78.chancePanel78,#resultChance78.chancePanel78{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center}
+#homeChance78[hidden],#resultChance78[hidden],.fortunePrize117[hidden]{display:none!important}
+#homeChance78 .fortuneGrid117,#resultChance78 .fortuneGrid117{position:relative;display:block;width:min(100%,190px);height:auto;max-width:190px;margin:0 auto;overflow:visible;background:none!important}
+.fortuneArt117{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);object-fit:contain;pointer-events:none;max-width:none;max-height:none;margin:0}
+.fortunePicks117{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;height:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:0}
+#homeChance78 .fortunePicks117 button,#resultChance78 .fortunePicks117 button{position:relative;min-width:0;min-height:0;height:100%;width:100%;margin:0;padding:0;touch-action:manipulation}
+.chanceArt78 .fortunePicks117 button:disabled{visibility:hidden}
+.chanceArt78 .fortunePicks117 button:focus-visible{outline:3px dashed #302c22!important;outline-offset:-5px}
+.fortuneUnfold117{position:relative;width:min(100%,210px);margin:0 auto}
+#homeChance78 .fortuneUnfold117 .chanceReveal78,#resultChance78 .fortuneUnfold117 .chanceReveal78{max-width:none;max-height:none;margin:0}
+.fortunePrize117{position:absolute;inset:19% 16%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;line-height:1.1;color:#24252c;text-align:center}
+.fortunePrize117 img{height:48%;max-width:70%;max-height:65px;object-fit:contain}
+.fortunePrize117 strong{font-size:clamp(11px,2.5vw,16px);overflow-wrap:anywhere}
+#homeChance78 .fortuneDismiss117,#resultChance78 .fortuneDismiss117{min-height:44px;margin:0;max-width:100%;padding:5px 14px}
+@media(orientation:landscape) and (max-height:430px){#homeChance78 .fortuneGrid117,#resultChance78 .fortuneGrid117,#homeChance78 .fortuneUnfold117,#resultChance78 .fortuneUnfold117{width:min(100%,140px)}}
+</style>
 </body></html>
 
