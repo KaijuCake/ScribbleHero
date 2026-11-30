@@ -588,7 +588,9 @@ const UTILITY77={bow:{duration:6,interval:.6},turret:{duration:8,interval:.25}};
 function emptyPower69(){return Object.fromEntries(Object.keys(POWER69).map(k=>[k,0]));}
 function validatePower69(raw){const out=emptyPower69();if(raw===undefined)return out;if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).some(k=>!Object.hasOwn(out,k)))throw Error('Invalid power-up stock');for(const k of Object.keys(out)){const n=raw[k]??0;if(!Number.isSafeInteger(n)||n<0||n>1000)throw Error('Invalid power-up stock');out[k]=n;}return out;}
 function buyPower69(k){const item=POWER69[k],e=progress.economy;if(!Object.hasOwn(POWER69,k)||e.credits<item.price||e.powerStock69[k]>995)return false;e.credits-=item.price;e.powerStock69[k]+=5;persistProgress();return true;}
-function usePowerup69(k){if(k==='bazooka')return activateBerzooka65();if(!Object.hasOwn(POWER69,k)||!active()||stress||!arena.experimentalWeapons||arena.tomb||!progress.economy.powerStock69[k])return false;const g=arena,h=g.hero;if(Object.hasOwn(UTILITY77,k)&&g.utility77[k])return false;progress.economy.powerStock69[k]--;if(Object.hasOwn(UTILITY77,k)){g.utility77[k]={x:h.x,y:h.y,left:UTILITY77[k].duration,cooldown:0,volleys:0};}else if(k==='whiteout'){for(const e of g.enemies)g.damageEnemy(e,e.style===5?4:e.hp);g.hostile=[];g.effect({kind:'power69',power:k,x:h.x,y:h.y,radius:1000,ttl:.35,maxTTL:.35});}else if(k==='marker'){g.powerZones69.push({kind:k,x:h.x,y:h.y,left:3,hit:[]});}else if(k==='hole'){g.powerZones69.push({kind:k,x:h.x,y:h.y,left:2,hit:[]});}else{for(let i=0;i<24;i++){const a=i*Math.PI/12;g.bullets.push({x:h.x,y:h.y,vx:Math.cos(a)*520,vy:Math.sin(a)*520,ttl:1.2,damage:2,weapon:0});}}persistProgress();return true;}
+// Shared effect activation; inventory validation and persistence stay in usePowerup69.
+function applyPowerEffect124(g,k){const h=g.hero;if(Object.hasOwn(UTILITY77,k)){g.utility77[k]={x:h.x,y:h.y,left:UTILITY77[k].duration,cooldown:0,volleys:0};}else if(k==='whiteout'){for(const e of g.enemies)g.damageEnemy(e,e.style===5?4:e.hp);g.hostile=[];g.effect({kind:'power69',power:k,x:h.x,y:h.y,radius:1000,ttl:.35,maxTTL:.35});}else if(k==='marker'){g.powerZones69.push({kind:k,x:h.x,y:h.y,left:3,hit:[]});}else if(k==='hole'){g.powerZones69.push({kind:k,x:h.x,y:h.y,left:2,hit:[]});}else{for(let i=0;i<24;i++){const a=i*Math.PI/12;g.bullets.push({x:h.x,y:h.y,vx:Math.cos(a)*520,vy:Math.sin(a)*520,ttl:1.2,damage:2,weapon:0});}}}
+function usePowerup69(k){if(k==='bazooka')return activateBerzooka65();if(!Object.hasOwn(POWER69,k)||!active()||stress||!arena.experimentalWeapons||arena.tomb||!progress.economy.powerStock69[k])return false;const g=arena;if(Object.hasOwn(UTILITY77,k)&&g.utility77[k])return false;progress.economy.powerStock69[k]--;applyPowerEffect124(g,k);persistProgress();return true;}
 // Independent reconstruction: temporary supplementary weapons do not replace the selected primary.
 function stepUtility77(g,fire){for(const [k,u] of Object.entries(g.utility77)){if(g.tomb||g.hero.hp<=0){delete g.utility77[k];continue;}u.left-=DT;if(u.left<=1e-8){delete g.utility77[k];continue;}if(k==='bow'){u.x=g.hero.x;u.y=g.hero.y;}u.cooldown-=DT;if(!fire||u.cooldown>1e-8)continue;const angles=k==='bow'?[Math.PI/4,3*Math.PI/4,5*Math.PI/4,7*Math.PI/4]:[0,Math.PI];for(const a of angles){const dx=Math.cos(a),dy=Math.sin(a),speed=k==='bow'?1440:540;g.bullets.push({x:u.x+dx*12,y:u.y+dy*12,originX:u.x,originY:u.y,vx:dx*speed,vy:dy*speed,ttl:1.1,damage:k==='bow'?4:1,weapon:0,utility77:k,variant77:u.volleys%2});}u.volleys++;u.cooldown+=UTILITY77[k].interval;if(u.cooldown<=0)u.cooldown=UTILITY77[k].interval;}}
 function stepPower69(g){for(const z of g.powerZones69){z.left-=DT;for(const e of g.enemies){if(e.hp<=0)continue;const dx=z.x-e.x,dy=z.y-e.y,d=Math.hypot(dx,dy);if(z.kind==='hole'&&d<155&&d>1){e.x+=dx/d*Math.min(d,180*DT);e.y+=dy/d*Math.min(d,180*DT);}if((z.kind==='marker'?Math.abs(dx)<24&&Math.abs(dy)<100:d<32)&&!z.hit.includes(e)){z.hit.push(e);g.damageEnemy(e,e.style===5?4:e.hp);}}}g.powerZones69=g.powerZones69.filter(z=>z.left>0);}
@@ -1220,27 +1222,48 @@ function previewFit109(d,im,x,y,w,h,angle=0,flip=false){
 // inventory consumption or access to the current run. Reuse the real firing
 // clocks and projectile definitions rather than a decorative time loop.
 function previewCombat123(key,stage){
- const weapon=Object.hasOwn(WEAPON_SHOP55,key),side=Object.hasOwn(SIDE75,key),slot=weapon?WEAPON_SHOP55[key].index:0;
- let g,ticks=0;const aim={x:758,y:270},length=6;
+ const weapon=Object.hasOwn(WEAPON_SHOP55,key),side=Object.hasOwn(SIDE75,key),tomb=Object.hasOwn(TOMB_COST73,key),boost=BOOST_FIELD116[key],power=['whiteout','marker','hole','blossom'].includes(key),scenario=tomb||power||!!boost,slot=weapon?WEAPON_SHOP55[key].index:0;
+ let g,ticks=0;const aim={x:758,y:270},length=tomb?TOMB_RULES.duration+2*(Math.max(1,stage)-1)+1:6;
  function reset(){
-  ticks=0;g={hero:{x:side?450:180,y:270,hp:100},weapon:slot,weaponTiers55:{[weaponKey71(slot)]:Math.max(1,stage)},elapsed:0,shots:0,lastShot:-Infinity,lastBazookaShot114:-Infinity,heroAnimTicks70:0,walkTicks119:0,moving:false,clocks81:{},chains81:[],bullets:[],effects:[],enemies:[],fieldBoosts115:key==='missile'?{missile:6}:{},boostTiers116:{missile:stage},utility77:{},sideShots75:[],hostile:[],bazookaTimer:0,
-   effect(e){this.effects.push(e);},damageEnemy(e,n){e.hp=Math.max(0,e.hp-n);if(!e.hp)e.respawn123=this.elapsed+.65;},fireBeam:Arena.prototype.fireBeam,fireLightning:Arena.prototype.fireLightning};
-  const coords=side?(key==='burner'?[[300,282],[240,282],[210,282]]:key==='felina'?[[416,110],[416,450]]:[[650,282],[750,282],[850,282]]):key==='bow'?[[396,486],[396,54],[54,396],[54,144]]:key==='turret'?[[90,270],[758,270],[870,270]]:[[758,270],[815,166],[830,376],[690,120],[685,420]];
-  g.enemies=coords.map(([x,y])=>({x,y,hp:12,style:0,respawn123:0}));
+  ticks=0;g={hero:{x:scenario&&key!=='missile'?480:side?450:180,y:270,hp:100},weapon:slot,weaponTiers55:{[weaponKey71(slot)]:Math.max(1,stage)},elapsed:0,shots:0,lastShot:-Infinity,lastBazookaShot114:-Infinity,heroAnimTicks70:0,walkTicks119:0,moving:false,clocks81:{},chains81:[],bullets:[],effects:[],enemies:[],fieldBoosts115:{},boostTiers116:boost?{[key]:stage}:{},utility77:{},sideShots75:[],hostile:[],bazookaTimer:0,powerZones69:[],loot:[],coins:0,hearts:3,bombs78:0,chance78:0,explosions:0,hitTimer:0,activated124:false,blocked124:0,
+   effect(e){this.effects.push(e);},damageEnemy(e,n){e.hp=Math.max(0,e.hp-n);if(!e.hp)e.respawn123=this.elapsed+.65;},fireBeam:Arena.prototype.fireBeam,fireLightning:Arena.prototype.fireLightning,tombContact:Arena.prototype.tombContact,hurt:Arena.prototype.hurt,settleTombCoins:Arena.prototype.settleTombCoins};
+  const coords=scenario&&key!=='missile'?(key==='Coin Magnet'?[]:key==='marker'?[[320,210],[640,270],[690,330]]:key==='hole'?[[370,240],[580,295],[480,390]]:key==='Bomb'?[[570,270],[480,365],[365,270],[710,270]]:[[240,270],[720,270],[480,105],[480,435]]):side?(key==='burner'?[[300,282],[240,282],[210,282]]:key==='felina'?[[416,110],[416,450]]:[[650,282],[750,282],[850,282]]):key==='bow'?[[396,486],[396,54],[54,396],[54,144]]:key==='turret'?[[90,270],[758,270],[870,270]]:[[758,270],[815,166],[830,376],[690,120],[685,420]];
+  g.enemies=coords.map(([x,y])=>({x,y,hp:tomb&&key==='flame'?4:12,style:0,respawn123:0,startX124:x,startY124:y}));
+  if(key==='Coin Magnet')g.loot=Array.from({length:8},(_,i)=>{const a=i*Math.PI/4,r=i%2?245:145;return {kind:'coin',x:g.hero.x+Math.cos(a)*r,y:clamp(g.hero.y+Math.sin(a)*r*.65,46,494),born114:0};});
+  if(boost)g.loot.push({kind:boost,x:g.hero.x,y:g.hero.y,born114:0});
   if(side)g.side75={key,tier:Math.max(1,stage),left:sideDuration79(stage),cooldown:0,shots:0,absorbed:0,last:-Infinity};
   if(key==='bow'||key==='turret')g.utility77[key]={x:key==='turret'?480:g.hero.x,y:g.hero.y,left:UTILITY77[key].duration,cooldown:0,volleys:0};
  }
  reset();
  function advance(){
   g.elapsed=++ticks*DT;g.heroAnimTicks70=ticks;g.effects=g.effects.filter(e=>(e.ttl-=DT)>0);
-  for(const e of g.enemies)if(e.hp===0&&g.elapsed>=e.respawn123)e.hp=12;
+  for(const e of g.enemies)if(!scenario&&e.hp===0&&g.elapsed>=e.respawn123)e.hp=12;
+  if(scenario){
+   g.hitTimer=Math.max(0,g.hitTimer-DT);
+   if(!g.activated124&&ticks>=30){
+    g.activated124=true;
+    if(tomb){g.hero.hp=0;g.tomb={key,x:g.hero.x,y:g.hero.y,left:TOMB_RULES.duration+2*(Math.max(1,stage)-1),radius:TOMB_RULES.radius+12*(Math.max(1,stage)-1),tier:Math.max(1,stage)};}
+    else if(power)applyPowerEffect124(g,key);
+    else collectLoot78(g);
+   }
+   advanceFieldBoosts115(g);
+   if(boost&&g.activated124)collectLoot78(g);
+   if(g.tomb){
+    g.tomb.left=Math.max(0,g.tomb.left-DT);
+    for(const e of g.enemies){if(e.hp<=0)continue;const dx=g.tomb.x-e.x,dy=g.tomb.y-e.y,n=Math.hypot(dx,dy);if(n>1){const m=Math.min(n,110*DT);e.x+=dx/n*m;e.y+=dy/n*m;}g.tombContact(e);}
+    if(g.tomb.left<=0){g.settleTombCoins();g.tomb=null;}
+   }else if(g.activated124&&(key==='marker'||key==='Slow Time'||key==='Shield')){
+    if(key!=='Slow Time'||!boostActive115(g,'time')||g.fieldTick115%2===0)for(const e of g.enemies){if(e.hp<=0)continue;const dx=g.hero.x-e.x,dy=g.hero.y-e.y,n=Math.hypot(dx,dy);if(n>28){const m=Math.min(n-28,100*DT);e.x+=dx/n*m;e.y+=dy/n*m;}else if(key==='Shield'&&g.hitTimer<=0){const hp=g.hero.hp;g.hurt(25);if(g.hero.hp===hp){g.blocked124++;g.hitTimer=.35;}}}
+   }
+   stepPower69(g);
+  }
   if(weapon||key==='missile')firePrimary81(g,g.hero,aim,true);
   else if(key==='bazooka'){
    g.bazookaTimer-=DT;if(g.bazookaTimer<=1e-8&&launchBazooka64(g,g.hero,aim)){g.bazookaTimer+=WEAPONS[2].interval;g.lastShot=g.elapsed;}
   }else if(side){
    if(key==='zombert'&&ticks%27===1)g.hostile.push({x:850,y:g.hero.y,vx:-260,vy:0,ttl:3});
    stepSide75(g,true);advanceSideShots75(g);g.hostile=g.hostile.filter(b=>{b.x+=b.vx*DT;b.y+=b.vy*DT;b.ttl-=DT;return b.ttl>0&&b.x>30;});
-  }else stepUtility77(g,true);
+  }else if(!scenario)stepUtility77(g,true);
   advanceChains81(g);
   g.bullets=g.bullets.filter(b=>{
    const speed=Math.hypot(b.vx,b.vy),step=b.weapon===2&&Number.isFinite(b.remaining)?Math.min(DT,b.remaining/Math.max(1,speed)):DT;
@@ -1295,7 +1318,7 @@ function attachNativePreview109(card,key,stage,name){
  const tiers=card.querySelector('.tierPreview47');const details=document.createElement('div');details.className='previewDetails123';details.append(summary);if(tiers)details.append(tiers);details.append(playback,note);dialog.append(bar);panel.append(canvas,details);dialog.append(panel);$('homeMenu').append(dialog);$('menuShopView').inert=true;
  requestAnimationFrame(()=>{if(dialog.isConnected&&!dialog.contains(document.activeElement))close.focus({preventScroll:true});});
  const d=canvas.getContext('2d'),v=visuals,weapon=Object.hasOwn(WEAPON_SHOP55,key),tomb=Object.hasOwn(TOMB_COST73,key),side=Object.hasOwn(SIDE75,key);
- const index=weapon?WEAPON_SHOP55[key].index:0;const combat=(weapon||side||['bazooka','bow','turret','missile'].includes(key))?previewCombat123(key,stage):null;
+ const index=weapon?WEAPON_SHOP55[key].index:0;const combat=(weapon||side||tomb||Object.hasOwn(BOOST_FIELD116,key)||['bazooka','bow','turret','whiteout','marker','hole','blossom'].includes(key))?previewCombat123(key,stage):null;
  const im=(asset,x,y,w,h,angle=0,flip=false)=>previewFit109(d,asset,x,y,w,h,angle,flip);
  const frame=(bank,t,fps=15)=>bank?.length?bank[Math.floor(Math.max(0,t)*fps)%bank.length]:null;
  const effect=(bank,t,span)=>bank?.length?bank[Math.min(bank.length-1,Math.floor(clamp(t/span,0,.999)*bank.length))]:null;
@@ -1316,9 +1339,14 @@ function attachNativePreview109(card,key,stage,name){
   if(paper?.complete&&paper.naturalWidth){const scale=Math.max(320/paper.naturalWidth,156/paper.naturalHeight);const w=paper.naturalWidth*scale,h=paper.naturalHeight*scale;d.drawImage(paper,(320-w)/2,(156-h)/2,w,h);}
   if(combat){
    const g=combat.at(t),X=x=>x/3,Y=y=>(y-36)/3;
-   for(const e of g.enemies)if(e.hp>0)enemy(X(e.x),Y(e.y),g.elapsed, false,1);
-   if(v?.rig?.head){d.save();d.scale(1/3,1/3);d.translate(0,-36);drawHeroRig(v.rig,g,{x:758,y:270},false,d);d.restore();}
-   else im(v?.hero,X(g.hero.x),Y(g.hero.y),40,46,0,true);
+   for(const e of g.enemies)if(e.hp>0){enemy(X(e.x),Y(e.y),g.elapsed, false,1);if(e.tombBurn>0)im(frame(v?.effects74?.flame,g.elapsed),X(e.x),Y(e.y),24,30);}
+   if(g.tomb){const t=g.tomb;d.save();d.strokeStyle='#8b7352';d.setLineDash([3,3]);d.beginPath();d.arc(X(t.x),Y(t.y),t.radius/3,0,Math.PI*2);d.stroke();d.restore();im(frame(v?.effects74?.[t.key],g.elapsed,12)||v?.equipmentUI?.[t.key+'Preview']||item,X(t.x),Y(t.y),45,45);}
+   else if(g.hero.hp>0&&v?.rig?.head){d.save();d.scale(1/3,1/3);d.translate(0,-36);drawHeroRig(v.rig,g,{x:758,y:270},false,d);d.restore();}
+   else if(g.hero.hp>0)im(v?.hero,X(g.hero.x),Y(g.hero.y),40,46,0,true);
+   for(const p of g.loot){const art=p.kind==='coin'?frame(v?.collect78?.coin,g.elapsed,12)||v?.matchUI?.coin:p.kind==='bomb'?frame(v?.collect78?.bomb,g.elapsed,12)||item:fieldBoostArt115(p.kind);im(art||item,X(p.x),Y(p.y),p.kind==='coin'?14:24,p.kind==='coin'?16:25);}
+   for(const z of g.powerZones69){d.save();d.globalAlpha=.75;if(z.kind==='marker'){d.fillStyle='#a63837';d.fillRect(X(z.x)-4,Y(z.y)-100/3,8,200/3);im(item,X(z.x),Y(z.y)-39,25,25);}else{d.fillStyle='#29252b';d.beginPath();d.ellipse(X(z.x),Y(z.y),12,9,0,0,Math.PI*2);d.fill();d.strokeStyle='#645d6d';d.setLineDash([3,4]);d.beginPath();d.arc(X(z.x),Y(z.y),155/3,0,Math.PI*2);d.stroke();}d.restore();}
+   if(boostActive115(g,'shield'))im(frame(v?.sideArt75?.shield,g.elapsed),X(g.hero.x),Y(g.hero.y),52,52);
+   if(boostActive115(g,'time'))im(fieldBoostArt115('time'),X(g.hero.x),Y(g.hero.y)-26,18,18);
    for(const [k,u] of Object.entries(g.utility77)){
     const art=v?.utilityArt77,x=X(u.x),y=Y(u.y);
     if(k==='bow')im(art?.bow,x-6,y-4,28,30);
@@ -1332,7 +1360,9 @@ function attachNativePreview109(card,key,stage,name){
     else{d.fillStyle=WEAPONS[b.weapon]?.color||'#8556c8';d.beginPath();d.arc(x,y,b.weapon===4?3:2,0,Math.PI*2);d.fill();}
    }
    for(const e of g.effects){
-    if(e.kind==='blast'){drawRocketPreview114(d,effect(v?.effects74?.rocket,e.maxTTL-e.ttl,e.maxTTL),X(e.x),Y(e.y),e.radius*2/3);continue;}
+    if(e.kind==='blast'){const bank=e.source==='pickupBomb78'?v?.collect78?.blast:v?.effects74?.rocket;const img=effect(bank,e.maxTTL-e.ttl,e.maxTTL);if(e.source==='pickupBomb78')im(img,X(e.x),Y(e.y),e.radius*2/3,e.radius*2/3);else drawRocketPreview114(d,img,X(e.x),Y(e.y),e.radius*2/3);continue;}
+    if(e.kind==='power69'){d.save();d.globalAlpha=e.ttl/e.maxTTL;d.fillStyle='#fff';d.fillRect(0,0,320,156);d.restore();im(effect(v?.sideArt75?.whiteout,e.maxTTL-e.ttl,e.maxTTL)||item,X(e.x),Y(e.y),62,62);continue;}
+    if(e.kind==='pickup78'){const bank=v?.collect78?.[e.pickup+'Pick'];im(effect(bank,e.maxTTL-e.ttl,e.maxTTL)||item,X(e.x),Y(e.y)-12,20,20);continue;}
     if(e.kind==='impact'){d.save();d.globalAlpha=e.ttl/e.maxTTL;d.strokeStyle='#6a5135';d.beginPath();d.arc(X(e.nx),Y(e.ny),4+6*(1-e.ttl/e.maxTTL),0,Math.PI*2);d.stroke();d.restore();continue;}
     if(e.kind==='beam'||e.kind==='lightning'){
      d.save();d.globalAlpha=.8;d.strokeStyle=e.kind==='beam'?'#79b3e8':'#8754d1';d.lineWidth=e.kind==='beam'?Math.max(2,e.width/3):2;
@@ -1378,7 +1408,7 @@ function attachNativePreview109(card,key,stage,name){
  }
  draw(0,false);
  if(!v||!item)note.textContent='Original preview artwork is unavailable for this item.';
- if(['marker','hole','Slow Time'].includes(key))note.textContent='Original item artwork; effect animation not yet recovered.';
+ if(['marker','hole','Slow Time','Shield'].includes(key))note.textContent='Gameplay effect demonstrated; dedicated original effect animation not recovered.';
  button.onclick=()=>{if(preview52?.button===button){stopPreview52();return;}stopPreview52();if(matchMedia('(prefers-reduced-motion: reduce)').matches){draw(1700,true);return;}const p={button,raf:0,start:performance.now(),reset:()=>draw(0,false)};preview52=p;button.textContent='Stop preview';button.setAttribute('aria-pressed','true');function tick(now){if(preview52!==p)return;if(!canvas.isConnected||$('menuShopView').hidden||document.hidden){stopPreview52();return;}draw(now-p.start,true);p.raf=requestAnimationFrame(tick);}p.raf=requestAnimationFrame(tick);};
  replay.onclick=()=>{stopPreview52();draw(0,false);button.click();};if(!matchMedia('(prefers-reduced-motion: reduce)').matches)button.click();
 }
