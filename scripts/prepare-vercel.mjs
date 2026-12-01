@@ -242,7 +242,32 @@ const archived=await readArchive();
 const verified=archived||[];
 if(!archived) for(const name of required) verified.push([name,await getPack(name)]);
 await mkdir('dist',{recursive:true});
-await writeFile('dist/index.html',html);
+// Optional authorized Bowcopter sheet. Keep the locked 17-file release usable
+// even when the separately recovered artwork has not been supplied.
+async function loadBowSheet150(){
+  const name='bow-animation-v150.png', bytes=351401, sha='70e3a1ff118aae25d3bafcbf6df55068f7ca0d98c34e98bb2c817a162a0fb9ef';
+  let data;
+  try {data=await readFile(join(sourceDir,name));}
+  catch(e){
+    if(e.code!=='ENOENT')throw e;
+    if(!origin)return null;
+    try{
+      const url=customOrigin?new URL(name,origin):new URL(name,new URL('/',privateOrigin));
+      const response=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(10000),headers:token?{Authorization:'Bearer '+token}:{},cache:'no-store'});
+      if(!response.ok){console.log('Optional Bowcopter sheet unavailable; synchronized fallback active');return null;}
+      const reader=response.body.getReader(),chunks=[];let size=0;
+      try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>bytes)throw Error('Oversize Bowcopter sheet');chunks.push(Buffer.from(value));}}finally{await reader.cancel().catch(()=>{});}
+      data=Buffer.concat(chunks);
+    }catch(e){console.log('Optional Bowcopter sheet could not be read; synchronized fallback active');return null;}
+  }
+  if(data.length!==bytes||createHash('sha256').update(data).digest('hex')!==sha){console.log('Optional Bowcopter sheet failed verification; synchronized fallback active');return null;}
+  return data;
+}
+const bow=await loadBowSheet150(),bowMarker='<script id="privateBow150" type="application/json"></script>';
+if(!html.includes(bowMarker))throw Error('Missing optional Bowcopter marker');
+const outputHtml=bow?html.replace(bowMarker,'<script id="privateBow150" type="application/json">'+JSON.stringify('data:image/png;base64,'+bow.toString('base64'))+'</script>'):html;
+if(bow)console.log('Verified native Bowcopter sheet (50 frames)');
+await writeFile('dist/index.html',outputHtml);
 for(const [name,bytes] of verified) await writeFile(join('dist',name),bytes);
 for(const name of required) verify(name,await readFile(join('dist',name)));
 await writeFile('dist/release-manifest.json',JSON.stringify(manifest,null,2)+'\n');
